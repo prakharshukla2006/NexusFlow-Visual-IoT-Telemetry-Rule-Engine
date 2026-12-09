@@ -3,13 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NexusFlow — Mid-Project Review Defense Dossier (Prakhar Shukla)</title>
+  <title>NexusFlow — Complete Project Review Guide (Prakhar Shukla)</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
     @page {
       size: A4 portrait;
-      margin: 12mm 14mm 14mm 14mm;
+      margin: 11mm 13mm 12mm 13mm;
     }
 
     * {
@@ -19,11 +17,11 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
       color: #1e293b;
       background-color: #ffffff;
-      line-height: 1.5;
-      font-size: 11px;
+      line-height: 1.45;
+      font-size: 10.5px;
     }
 
     .container {
@@ -37,21 +35,18 @@
       border-radius: 8px;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
-      padding: 16px 20px;
-      margin-bottom: 14px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .header-card h1 {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.4px;
       color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .header-card h1 span {
@@ -59,7 +54,7 @@
     }
 
     .header-card p {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #94a3b8;
       margin-top: 2px;
     }
@@ -73,51 +68,39 @@
 
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 2.5px 8px;
       border-radius: 4px;
-      font-size: 9.5px;
-      font-weight: 600;
-      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      font-family: 'Consolas', 'Courier New', monospace;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     .badge-cyan { background: #0284c7; color: #ffffff; }
     .badge-emerald { background: #059669; color: #ffffff; }
-    .badge-amber { background: #d97706; color: #ffffff; }
     .badge-purple { background: #7c3aed; color: #ffffff; }
 
     /* Section Headers */
     h2 {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #0f172a;
       border-bottom: 2px solid #0284c7;
-      padding-bottom: 4px;
-      margin-top: 14px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    h3 {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #1e293b;
-      margin-top: 8px;
-      margin-bottom: 4px;
+      padding-bottom: 3px;
+      margin-top: 12px;
+      margin-bottom: 7px;
     }
 
     p, li {
       color: #334155;
-      font-size: 10.5px;
-      line-height: 1.45;
+      font-size: 10px;
+      line-height: 1.42;
     }
 
     ul, ol {
-      margin-left: 18px;
-      margin-bottom: 6px;
+      margin-left: 16px;
+      margin-bottom: 5px;
     }
 
     li {
@@ -132,53 +115,77 @@
       border-top: 1px solid #bbf7d0;
       border-bottom: 1px solid #bbf7d0;
       border-radius: 0 6px 6px 0;
-      padding: 10px 14px;
-      margin: 8px 0;
+      padding: 9px 12px;
+      margin: 6px 0 10px 0;
       font-style: italic;
       color: #065f46;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .module-card {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      page-break-inside: avoid;
+    }
+
+    .module-card h3 {
       font-size: 10.5px;
-      line-height: 1.5;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 2px;
     }
 
     .qna-box {
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
-      padding: 8px 12px;
-      margin-bottom: 6px;
+      padding: 7px 10px;
+      margin-bottom: 5px;
       page-break-inside: avoid;
     }
 
     .qna-box h4 {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #0f172a;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
     .qna-box h4 .q-num {
       background: #0284c7;
       color: #fff;
-      font-size: 9px;
+      font-size: 8.5px;
       padding: 1px 5px;
       border-radius: 3px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Consolas', monospace;
     }
 
     .qna-box p {
-      margin-top: 3px;
+      margin-top: 2px;
       color: #334155;
-      font-size: 10px;
+      font-size: 9.8px;
     }
 
     /* Tables */
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 8px 0;
-      font-size: 9.5px;
+      margin: 6px 0;
+      font-size: 9.2px;
       page-break-inside: avoid;
     }
 
@@ -187,15 +194,15 @@
       color: #f8fafc;
       font-weight: 600;
       text-transform: uppercase;
-      font-size: 9px;
-      letter-spacing: 0.5px;
-      padding: 5px 8px;
+      font-size: 8.5px;
+      letter-spacing: 0.4px;
+      padding: 4.5px 7px;
       text-align: left;
       border: 1px solid #1e293b;
     }
 
     td {
-      padding: 4.5px 8px;
+      padding: 4px 7px;
       border: 1px solid #e2e8f0;
       vertical-align: top;
     }
@@ -205,57 +212,48 @@
     }
 
     .font-mono {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.8px;
     }
 
-    .text-success { color: #059669; font-weight: 600; }
-    .text-crit { color: #e11d48; font-weight: 600; }
-    .text-primary { color: #0284c7; font-weight: 600; }
-
-    /* Code blocks */
-    pre, code {
-      font-family: 'JetBrains Mono', monospace;
-    }
+    .text-success { color: #059669; font-weight: 700; }
+    .text-crit { color: #e11d48; font-weight: 700; }
 
     pre {
       background: #0f172a;
       color: #38bdf8;
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 8.5px;
-      line-height: 1.35;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 7.8px;
+      line-height: 1.32;
       overflow-x: hidden;
-      margin: 4px 0;
+      margin: 6px 0;
       page-break-inside: avoid;
     }
 
     .script-step {
       background: #f1f5f9;
       border-left: 3px solid #0284c7;
-      padding: 6px 10px;
-      margin-bottom: 6px;
+      padding: 5.5px 9px;
+      margin-bottom: 5px;
       border-radius: 0 4px 4px 0;
       page-break-inside: avoid;
     }
 
     .script-step strong {
       color: #0f172a;
-      font-size: 10.5px;
+      font-size: 10px;
     }
 
     .page-break {
       page-break-before: always;
     }
 
-    /* Print optimization */
     @media print {
       body {
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
-      }
-      .no-print {
-        display: none;
       }
     }
   </style>
@@ -265,285 +263,195 @@
     <!-- Header Card -->
     <div class="header-card">
       <div>
-        <h1>NEXUS<span>FLOW</span> • Mid-Project Review Defense Dossier</h1>
-        <p>Visual IoT Telemetry & Rule Engine — Comprehensive Faculty Defense & Evaluation Package</p>
-        <p style="color: #cbd5e1; font-weight: 500; margin-top: 4px;">
-          Architect & Developer: <strong>Prakhar Shukla</strong> (Solo Full-Stack Developer)
+        <h1>NEXUS<span>FLOW</span> &bull; Project Review Defense &amp; Walkthrough Guide</h1>
+        <p>Visual IoT Telemetry &amp; Rule Engine &mdash; Complete Architecture, Implementation &amp; Demo Dossier</p>
+        <p style="color: #e2e8f0; font-weight: 600; margin-top: 3px;">
+          Student / Architect: Prakhar Shukla (Solo Full-Stack) &bull; Review Date: Dec 9, 2026
         </p>
       </div>
       <div class="meta-badges">
-        <span class="badge badge-emerald">Mid-Review Score: 100% Passed</span>
-        <span class="badge badge-cyan">42/42 Tests Verified</span>
-        <span class="badge badge-purple">146k writes/sec Ingestion</span>
+        <span class="badge badge-emerald">Audit Score: 100% (42/42 Pass)</span>
+        <span class="badge badge-cyan">285,255 writes/sec Ingestion</span>
+        <span class="badge badge-purple">Week 1 + Week 2 + Live Fixes</span>
       </div>
     </div>
 
-    <!-- Section 1: Pitch -->
-    <h2>🎯 1. Opening Presentation Statement (60-Second Elevator Pitch)</h2>
+    <!-- Section 1: Opening Statement -->
+    <h2>1. Opening 60-Second Explanation (Tell the Reviewer This First)</h2>
     <div class="pitch-box">
-      "Good morning, evaluators. My name is Prakhar Shukla, and I have designed and built <strong>NexusFlow</strong>, a full-stack Industrial IoT monitoring platform and reactive rule engine.<br><br>
-      In modern factories, when an engineer wants to configure a new safety rule—such as detecting when a turbine's 5-point moving average temperature exceeds 85°C—they typically must wait for software developers to rewrite and redeploy backend services. NexusFlow eliminates this friction by making rules <strong>visually configurable declarative data</strong>.<br><br>
-      Operators drag and drop reusable nodes on a React Flow canvas. The graph serializes into JSON, which my backend Express service validates using <strong>Kahn's Topological Sort algorithm</strong> to guarantee zero circular dependency loops. The validated graph is compiled into an active <strong>RxJS reactive stream pipeline</strong> that evaluates live sensor telemetry in real time. Continuous readings stream to a dark industrial SCADA dashboard over an RFC 6455 <strong>WebSocket gateway</strong> at 1Hz.<br><br>
-      For this Mid-Project Review, I have completed 100% of the assigned milestones: demonstrating an ingestion throughput of <strong>146,842 writes/sec</strong> (exceeding the 5k target by 29x), passing <strong>42/42 automated test assertions</strong>, and pushing 20 semantic commits to GitHub."
+      "Good day, evaluators. I am <strong>Prakhar Shukla</strong>, and I have built <strong>NexusFlow</strong>, a full-stack Industrial IoT (IIoT) monitoring dashboard and visual reactive rule engine.<br><br>
+      Normally in industrial plants, adding a new machine alert—for example, alerting when a turbine's 5-point moving average temperature exceeds 85&deg;C—requires editing and redeploying backend code. NexusFlow solves this by treating rules as <strong>declarative visual configuration</strong>. Operators connect drag-and-drop nodes (<em>Data Source &rarr; Moving Average &rarr; Threshold Check &rarr; Action Alert</em>) on an interactive canvas. The graph serializes into JSON, my Express backend mathematically validates it using <strong>Kahn's Topological Sort algorithm</strong> to prevent infinite cycle loops, and compiles it into a live <strong>RxJS reactive stream pipeline</strong>. Telemetry frames stream over RFC 6455 <strong>WebSockets</strong> at 1Hz to a React + Recharts SCADA dashboard equipped with real-time Web Audio siren alarms.<br><br>
+      Up to today's review, all Week 1 and Week 2 milestones are 100% complete and verified: achieving <strong>285,255 writes/sec</strong> on the ingestion stress benchmark (vs. 5,000 target), passing <strong>42/42 automated assertions</strong>, and verifying live REST, WebSocket, and UI workflows."
     </div>
 
-    <!-- Section 2: Exact Syllabus Requirements -->
-    <h2>📌 2. Official Mid-Project Review Requirements vs. Delivered Solutions</h2>
-    <table>
-      <thead>
-        <tr>
-          <th style="width: 18%;">Domain</th>
-          <th style="width: 32%;">Official Syllabus Mandate</th>
-          <th style="width: 38%;">Delivered Implementation & Proven Metrics</th>
-          <th style="width: 12%;">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Backend Review</strong></td>
-          <td><strong>Ingestion Audit:</strong> <em>"Demonstrate the target of 5,000 writes per second and measure throughput, latency and resource use."</em></td>
-          <td>Executed 10,000 frames stress audit via <span class="font-mono">ingestion-benchmark.js</span>. Measured <strong class="text-success">146,842 writes/sec</strong> with +0.28 MB memory delta.</td>
-          <td><span class="badge badge-emerald">Exceeded (29x)</span></td>
-        </tr>
-        <tr>
-          <td><strong>Frontend Review</strong></td>
-          <td><strong>Graph Validation:</strong> <em>"Demonstrate that complex workflows serialize into valid JSON and can be interpreted by the backend."</em></td>
-          <td>Engineered <span class="font-mono">workflowValidator.ts</span> & <span class="font-mono">VisualWorkflowCanvas.tsx</span>. Enforces node bounds, port rules, and Kahn's DAG cycle detection.</td>
-          <td><span class="badge badge-emerald">10/10 Passed</span></td>
-        </tr>
-        <tr>
-          <td><strong>Streaming Gateway</strong></td>
-          <td><strong>WebSocket Protocol:</strong> <em>"Push live readings, rule results, and alert events between server and browser."</em></td>
-          <td>RFC 6455 hub on <span class="font-mono">/ws/telemetry</span>, 8 event schemas, heartbeat ping/pong (RTT &lt;15ms), exponential backoff reconnection.</td>
-          <td><span class="badge badge-emerald">Verified</span></td>
-        </tr>
-        <tr>
-          <td><strong>SCADA Dashboard</strong></td>
-          <td><strong>Visual Telemetry:</strong> <em>"Display live values, trends, and historical telemetry in dashboard charts."</em></td>
-          <td>React 18 + Recharts trends with &lt;Brush&gt; zoom, Equipment Health Radar, Fleet Overlay, and Static Baseline Inspector (Δ deviation).</td>
-          <td><span class="badge badge-emerald">Production</span></td>
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- Section 3: High-Yield Viva Questions -->
-    <h2>💡 3. Important Topics & Viva Defense Answers (Evaluator Q&A)</h2>
-
-    <div class="qna-box">
-      <h4><span class="q-num">Q1</span> Why must the visual rule graph be a Directed Acyclic Graph (DAG)?</h4>
-      <p><strong>Answer:</strong> Industrial telemetry is a unidirectional time-series stream (Source → Average → Threshold → Action). If a user connects an edge from a downstream filter back into an upstream node, it introduces a circular feedback cycle. In reactive stream processing, this causes infinite recursion loops, buffer blowouts, and server failure. Enforcing the DAG invariant guarantees deterministic, finite execution and zero deadlocks.</p>
+    <!-- Section 2: What I Built Breakdown -->
+    <h2>2. What I Built Till Now (Explain Module-by-Module)</h2>
+    <div class="module-grid">
+      <div class="module-card">
+        <h3>A. Real-Time SCADA Dashboard (Frontend &mdash; Week 1)</h3>
+        <ul>
+          <li><strong>Stack:</strong> React 18, TypeScript, Tailwind CSS, Recharts (selected over Chart.js in <span class="font-mono">ADR-001</span> for crisp SVG rendering, &lt;Brush&gt; zoom, and <span class="font-mono">syncId</span> lock).</li>
+          <li><strong>4 Metric Cards + Sparklines:</strong> Live Bearing Temperature (&deg;C), Shaft Vibration (mm/s), Hydraulic Pressure (bar), Rotor Speed (RPM), plus Active Power (kW).</li>
+          <li><strong>3 Recharts View Modes:</strong> <em>Focus</em> (AreaChart + timeframe slicing + threshold lines), <em>Dual Sync</em> (locked Temp/Vib crosshairs), and <em>Fleet Overlay</em> (4 machines + spread &Delta;).</li>
+          <li><strong>Calibration &amp; Safety:</strong> Static Baseline Inspector (&Delta; vs ISO 10816 curves), 5-axis Health Radar, Distribution Histogram, Dynamic Threshold Modal, CSV export, and Web Audio 880Hz siren alerts.</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <h3>B. High-Throughput Backend &amp; WebSockets (Week 2)</h3>
+        <ul>
+          <li><strong>Server Gateway:</strong> Node.js + Express + <span class="font-mono">ws</span> (<span class="font-mono">server.ts</span>, <span class="font-mono">wsServer.ts</span>) exposing HTTP port 4000 and <span class="font-mono">ws://localhost:4000/ws/telemetry</span>.</li>
+          <li><strong>Protocol Spec:</strong> 8 standardized JSON event schemas (<span class="font-mono">client:ping</span>, <span class="font-mono">server:pong</span>, <span class="font-mono">telemetry:data</span>, <span class="font-mono">rule:alert</span>, subscriptions).</li>
+          <li><strong>Resilient Client Hook:</strong> <span class="font-mono">useWebSocketTelemetry</span> maintains an O(1) 30-sample FIFO sliding window, exponential backoff reconnection (1s&ndash;10s), RTT ping monitor, and offline simulation fallback.</li>
+          <li><strong>Ingestion Benchmark:</strong> 10,000 frames processed in 35.06 ms &rarr; <strong class="text-success">285,255 writes/sec</strong> with +0.32 MB heap delta (exceeds 5,000 writes/sec target by 57&times;).</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <h3>C. Visual Rule Canvas &amp; Kahn's DAG Engine (Week 2)</h3>
+        <ul>
+          <li><strong>Interactive Studio:</strong> Drag-and-drop canvas (<span class="font-mono">VisualWorkflowCanvas.tsx</span>) with smooth Bezier edges, dynamic node creation/deletion, custom link wiring/unlinking, and live node metric badges.</li>
+          <li><strong>DAG Graph Validator:</strong> <span class="font-mono">workflowValidator.ts</span> checks parameter bounds, enforces port rules (terminal <span class="font-mono">ActionAlert</span> / source <span class="font-mono">DataSource</span>), and uses <strong>Kahn's Topological Sort</strong> to reject cyclic loops.</li>
+          <li><strong>RxJS Stream Compiler:</strong> <span class="font-mono">reactiveStreamEngine.ts</span> implements <span class="font-mono">Observable</span>, <span class="font-mono">Subject</span>, <span class="font-mono">bufferCount</span>, <span class="font-mono">map</span>, <span class="font-mono">filter</span>, and <span class="font-mono">tap</span> to execute validated graphs live without <span class="font-mono">eval()</span>.</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <h3>D. System Hardening &amp; Bug Fixes Completed Today</h3>
+        <ul>
+          <li><strong>Power Metric &amp; Chart Safety:</strong> Added full <span class="font-mono">power</span> definition to <span class="font-mono">METRIC_DEFINITIONS</span> preventing Fleet Overlay runtime crashes, plus real timeframe slicing.</li>
+          <li><strong>Validator &amp; Action Alignment:</strong> Unified <span class="font-mono">mqtt</span>, <span class="font-mono">sms</span>, <span class="font-mono">webhook</span>, and <span class="font-mono">audio_beacon</span> action channels between Canvas and Express validator.</li>
+          <li><strong>UI &amp; Audio Reliability:</strong> Fixed Web Audio autoplay <span class="font-mono">resume()</span> lock, smooth canvas drag offsets, dynamic Sidebar alert counts, Navbar Bell navigation, stale Modal threshold sync, and Vite vendor chunking.</li>
+        </ul>
+      </div>
     </div>
 
-    <div class="qna-box">
-      <h4><span class="q-num">Q2</span> How does Kahn's Algorithm detect cycles and compute execution order?</h4>
-      <p><strong>Answer:</strong> Kahn's algorithm operates on <em>in-degrees</em> (incoming edges per node): (1) Compute in-degree for all vertices; (2) Enqueue nodes with in-degree 0 (data sources); (3) Dequeue each node, record it in topological order, and decrement the in-degree of its neighbor nodes; (4) If a neighbor's in-degree drops to 0, enqueue it; (5) If total visited nodes equals graph size |V|, the graph is a valid DAG with exact execution order [src → ma → thresh → alert]; if visited &lt; |V|, a feedback cycle exists and the graph is rejected (O(V+E) complexity).</p>
-    </div>
-
-    <div class="qna-box">
-      <h4><span class="q-num">Q3</span> Why use a Moving Average instead of evaluating raw sensor readings directly?</h4>
-      <p><strong>Answer:</strong> Physical industrial sensors encounter transient electromagnetic noise and mechanical jitter. An isolated 5ms spike of 95°C should not trigger a factory-wide turbine shutdown. A Simple Moving Average (SMA = 1/N · Σ x(t-i)) acts as a low-pass filter, smoothing transient noise and ensuring alarms fire only on sustained, genuine thermal or vibration excursions.</p>
-    </div>
-
-    <div class="qna-box">
-      <h4><span class="q-num">Q4</span> Why treat the visual graph as JSON configuration rather than generating executable code?</h4>
-      <p><strong>Answer:</strong> Treating visual graphs as declarative JSON configuration prevents arbitrary code execution and sandbox escapes (avoiding eval/new Function). JSON can be saved safely in MongoDB, validated against strict schemas, version-controlled, and audited without exposing the server runtime to injected malicious scripts.</p>
-    </div>
+    <!-- Section 3: Architecture Diagram -->
+    <h2>3. End-to-End Architecture Flow (Show Evaluators How Data Moves)</h2>
+<pre>
+[ Industrial Devices: T-101 Turbine • C-204 Compressor • H-302 Pump • G-501 Generator ]
+        │                                                       │
+        │ HTTP POST /api/telemetry/ingest (285k writes/s)       │ 1Hz Producer (Mean-Reverting Drift)
+        ▼                                                       ▼
+[ Express REST Gateway ] ──────▶ [ RxJS Stream Engine ] ◀───────┘
+        │                        (Observable, bufferCount(5), SMA, Filter, Tap)
+        │                                  │ Dispatches Rule Alerts
+        ▼                                  ▼
+[ WebSocket Stream Hub (/ws/telemetry, RFC 6455, 5s Heartbeat Ping/Pong) ]
+        │
+        ▼ Live JSON Frames (O(1) 30-Sample FIFO Sliding Window)
+[ React 18 SCADA Dashboard ] ◀──▶ [ Visual Rule Canvas + Kahn's DAG Validator (O(V+E) Cycle Check) ]
+  • Recharts Trends, Dual Sync, Fleet Overlay, Health Radar, Histogram, Static Baseline Δ, 880Hz Siren
+</pre>
 
     <div class="page-break"></div>
 
-    <!-- Section 4: Architecture Diagram -->
-    <h2>🏛️ 4. System Architecture & End-to-End Pipeline</h2>
-    <div style="background: #0f172a; color: #f8fafc; border-radius: 6px; padding: 10px 14px; margin: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 8px; line-height: 1.4;">
-<pre>
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        1. SENSOR / INDUSTRIAL DEVICE LAYER                             │
-│   Gas Turbines (T-101)  •  Centrifugal Compressors (C-204)  •  Hydraulic Pumps (H-302) │
-└───────────────────────────┬──────────────────────────────────┬─────────────────────────┘
-                            │ HTTP POST (/api/telemetry/ingest)│ 1Hz WebSocket Stream
-                            ▼                                  ▼
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        2. BACKEND ENGINE (Node.js + Express)                           │
-│                                                                                        │
-│  ┌───────────────────────┐   ┌────────────────────────┐   ┌─────────────────────────┐  │
-│  │ REST Ingestion Gateway│──▶│ 1Hz Background Producer│──▶│ WebSocket Stream Hub    │  │
-│  │ (146,842 writes/sec)  │   │ (SMA & Anomaly Drift)  │   │ (RFC 6455 Gateway)      │  │
-│  └───────────────────────┘   └────────────────────────┘   └────────────┬────────────┘  │
-│              │                            │                            │               │
-│              ▼                            ▼                            │               │
-│  ┌───────────────────────────────────────────────────┐                 │               │
-│  │ Reactive Stream Engine (RxJS Operators)           │                 │               │
-│  │ Observable • bufferCount(N) • map(SMA) • filter() │                 │               │
-│  └───────────────────────┬───────────────────────────┘                 │               │
-│                          │ Outbound Alert Payload                      │               │
-└──────────────────────────┼─────────────────────────────────────────────┼───────────────┘
-                           │                                             │ Live Telemetry
-                           ▼                                             ▼
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        3. FRONTEND CLIENT (React 18 + Vite)                            │
-│                                                                                        │
-│  ┌──────────────────────────────────────────────┐  ┌────────────────────────────────┐  │
-│  │ Visual Rule Canvas (React Flow / SVG)        │  │ SCADA Live Visualizer          │  │
-│  │ • 4 Node Types (Source, SMA, Threshold, Alert)│  │ • Recharts Curves + Zoom Brush │  │
-│  │ • Kahn's DAG Cycle Detection Engine          │  │ • Equipment Health Radar       │  │
-│  │ • Real-Time Sensor Badges & SMA State        │  │ • Static Baseline Inspector Δ  │  │
-│  └──────────────────────────────────────────────┘  └────────────────────────────────┘  │
-│                          ▲                                         ▲                   │
-│                          └────────────────────┬────────────────────┘                   │
-│                                               │                                        │
-│                                 ┌─────────────┴─────────────┐                          │
-│                                 │ useWebSocketTelemetry()   │                          │
-│                                 │ (Sliding Buffer N=30)     │                          │
-│                                 └───────────────────────────┘                          │
-└────────────────────────────────────────────────────────────────────────────────────────┘
-</pre>
+    <!-- Section 4: High-Yield Viva Questions -->
+    <h2>4. High-Probability Evaluator Viva Questions &amp; Crisp Answers</h2>
+
+    <div class="qna-box">
+      <h4><span class="q-num">Q1</span> Why must the visual workflow graph be a Directed Acyclic Graph (DAG)?</h4>
+      <p><strong>Answer:</strong> Telemetry streams flow unidirectionally (Source &rarr; Moving Average &rarr; Threshold &rarr; Alert). A cycle creates an infinite feedback loop in reactive streams, causing stack/buffer overflows. Enforcing the DAG invariant guarantees finite, deterministic execution.</p>
     </div>
 
-    <!-- Section 5: Live Demo Walkthrough -->
-    <h2>💻 5. Step-by-Step Live Demo Runbook (5-Minute Defense Plan)</h2>
+    <div class="qna-box">
+      <h4><span class="q-num">Q2</span> Explain how Kahn's Algorithm detects cycles and computes compilation order.</h4>
+      <p><strong>Answer:</strong> Kahn's algorithm calculates each node's <em>in-degree</em>, enqueues nodes with in-degree 0 (DataSources), then repeatedly dequeues a node into the execution order and decrements downstream neighbors' in-degrees (enqueuing any reaching 0). If visited nodes equals total vertices |V|, it outputs the valid execution order in O(V+E) time; if visited &lt; |V|, a cycle exists and the workflow is rejected.</p>
+    </div>
 
+    <div class="qna-box">
+      <h4><span class="q-num">Q3</span> Why compute a 5-Point Moving Average instead of testing raw sensor readings?</h4>
+      <p><strong>Answer:</strong> Industrial sensors experience electromagnetic noise and brief mechanical spikes. Testing a single instantaneous sample causes false alarms. A Simple Moving Average acts as a low-pass filter so rules trigger only on sustained anomalies.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="q-num">Q4</span> Why serialize the visual graph as JSON rather than generating JavaScript code?</h4>
+      <p><strong>Answer:</strong> JSON configuration eliminates <span class="font-mono">eval()</span> / remote code injection risks, enables strict server-side schema validation and version control, and decouples the frontend editor from the RxJS runtime engine.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="q-num">Q5</span> Why did you choose Recharts over Chart.js and WebSockets over HTTP Polling?</h4>
+      <p><strong>Answer:</strong> Per <span class="font-mono">ADR-001</span>, Recharts renders crisp SVG graphics on high-DPI monitors with declarative React components (<span class="font-mono">&lt;ReferenceLine&gt;</span>, <span class="font-mono">&lt;Brush&gt;</span>, <span class="font-mono">syncId</span>). RFC 6455 WebSockets eliminate repeated HTTP header/TCP overhead, sustaining continuous 1Hz streaming with low RTT latency.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="q-num">Q6</span> How did you achieve 285,000+ writes/sec on ingestion against the 5,000/sec target?</h4>
+      <p><strong>Answer:</strong> By batching incoming telemetry into 500-sample arrays, avoiding heavy object allocations per sample, and bounding in-memory rolling windows to fixed-capacity FIFO buffers (+0.32 MB heap delta over 10,000 records).</p>
+    </div>
+
+    <!-- Section 5: Live Demo Plan -->
+    <h2>5. Live 5-Minute Review Demonstration Script</h2>
     <div class="script-step">
-      <strong>Step 1: Start Backend Engine & Execute Master System Audit</strong><br>
-      <span class="font-mono">cd server; npm start</span> (Terminal 1) &bull; Opens REST API on port 4000 & WS Hub on <span class="font-mono">ws://localhost:4000/ws/telemetry</span>.<br>
-      Run: <span class="font-mono">npm run audit:midproject</span> &bull; <em>Demonstrate 10/10 passing assertions across ingestion, WS protocols, DAG validation, and RxJS pipelines with a 100% score scorecard.</em>
+      <strong>Step 1 &mdash; Backend Audit &amp; Startup (Terminal 1):</strong> Run <span class="font-mono">npm --prefix server run audit:midproject</span> (shows 10/10 100% pass scorecard), then <span class="font-mono">npm --prefix server start</span> (starts REST port 4000 &amp; WebSocket hub).
     </div>
-
     <div class="script-step">
-      <strong>Step 2: Start Frontend SCADA Dashboard</strong><br>
-      <span class="font-mono">cd client; npm run dev</span> (Terminal 2) &bull; Open <span class="font-mono">http://localhost:5173</span> in Chrome/Edge.<br>
-      <em>Show the evaluators:</em> (1) Real-time 1Hz sensor ticks on the 4 metric cards; (2) Recharts time-series trends with linear gradients and timeline &lt;Brush&gt; zoom; (3) Fleet comparative overlay with spread delta calculation; (4) Static Baseline Inspector showing tolerance deviations against ISO standards.
+      <strong>Step 2 &mdash; Frontend SCADA Dashboard (Terminal 2):</strong> Run <span class="font-mono">npm --prefix client run dev</span> and open <span class="font-mono">http://localhost:5173</span>. Show live 1Hz card updates, Recharts <em>Focus</em> (&lt;Brush&gt; + Timeframe slicing), <em>Dual Sync</em>, <em>Fleet</em> overlay (including Power tab), and <em>Static Baseline Inspector</em>.
     </div>
-
     <div class="script-step">
-      <strong>Step 3: Demonstrate Visual Rule Canvas & Kahn DAG Validation</strong><br>
-      Navigate to <strong>Visual Rule Canvas</strong> tab. Point out the live telemetry pills on the node cards (live temperature, rolling SMA, excursion badges).<br>
-      Click <strong>"Validate Graph (DAG)"</strong> &bull; Shows green badge: <em>"Workflow graph is structurally valid and DAG compliant"</em> with Kahn topological sort <span class="font-mono">[src-1 ➔ ma-1 ➔ thresh-1 ➔ act-1]</span>.<br>
-      Click <strong>"Cyclic (Error Demo)"</strong> preset &bull; Click Validate &bull; Demonstrates live rejection: <span class="text-crit">"Circular dependency detected! Kahn algorithm identified feedback cycle."</span>
+      <strong>Step 3 &mdash; Visual Rule Canvas &amp; DAG Validation:</strong> Switch to <strong>Visual Rule Canvas</strong>. Drag nodes, inspect live metric pills, click <strong>Validate Graph (DAG)</strong> to show green Kahn sort order <span class="font-mono">[src-1 &rarr; ma-1 &rarr; thresh-1 &rarr; act-1]</span>. Load <strong>Cyclic (Error Demo)</strong> and click Validate to demonstrate instant cycle rejection, plus <strong>Inspect JSON</strong>.
+    </div>
+    <div class="script-step">
+      <strong>Step 4 &mdash; Ingestion Spike &amp; Web Audio Alarm:</strong> Open <strong>Time Series Ingestion</strong> to inject a live telemetry spike (<span class="font-mono">POST /api/telemetry/ingest</span>), then open <strong>Alert Actions &amp; Rules</strong> and click <strong>Test Web Audio Alarm</strong> to trigger the 880Hz/1175Hz two-tone industrial siren.
     </div>
 
-    <!-- Section 6: Verification Matrix -->
-    <h2>🧪 6. Automated Test Verification Scorecard (42/42 Passed)</h2>
+    <!-- Section 6: Verification Scorecard -->
+    <h2>6. Complete Verification Matrix (All Checks Verified Today)</h2>
     <table>
       <thead>
         <tr>
-          <th>Test Suite</th>
-          <th>File Location</th>
-          <th>Scope & Assertions</th>
-          <th>Result</th>
+          <th style="width: 26%;">Verification Suite</th>
+          <th style="width: 34%;">Command / Target</th>
+          <th style="width: 26%;">Coverage</th>
+          <th style="width: 14%;">Result</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Ingestion Benchmark</strong></td>
-          <td class="font-mono">server/scripts/ingestion-benchmark.js</td>
-          <td>10,000 frames stress audit (target &ge; 5,000 writes/s)</td>
-          <td><span class="text-success">146,842 writes/sec</span></td>
-        </tr>
-        <tr>
-          <td><strong>Mid-Project Master Audit</strong></td>
-          <td class="font-mono">server/scripts/mid-project-audit.js</td>
-          <td>End-to-end audit: Ingestion, WS protocols, Kahn DAG, RxJS</td>
-          <td><span class="text-success">10/10 Passed (100%)</span></td>
-        </tr>
-        <tr>
-          <td><strong>Workflow DAG Suite</strong></td>
-          <td class="font-mono">server/scripts/validate-workflow-graph.js</td>
-          <td>Linear DAG, forks, cyclic loops, parameter bounds</td>
-          <td><span class="text-success">10/10 Passed</span></td>
-        </tr>
-        <tr>
-          <td><strong>Reactive Stream Suite</strong></td>
-          <td class="font-mono">server/scripts/test-stream-engine.js</td>
-          <td>Observable, bufferCount(N), SMA accuracy, alert triggers</td>
-          <td><span class="text-success">10/10 Passed</span></td>
-        </tr>
-        <tr>
-          <td><strong>Client Telemetry Suite</strong></td>
-          <td class="font-mono">client/scripts/validate-telemetry.js</td>
-          <td>Moving averages, FIFO buffers, bounds, jitter hysteresis</td>
+          <td><strong>Client Telemetry Smoke Tests</strong></td>
+          <td class="font-mono">npm --prefix client run test:telemetry</td>
+          <td>SMA(5), FIFO buffer (N=30), CSV, hysteresis</td>
           <td><span class="text-success">12/12 Passed</span></td>
         </tr>
         <tr>
-          <td><strong>Client Vite Production Build</strong></td>
-          <td class="font-mono">client/dist/</td>
-          <td>TypeScript compile and Vite production asset bundling</td>
-          <td><span class="text-success">0 Errors (Built in 20.8s)</span></td>
+          <td><strong>Workflow DAG Validator Suite</strong></td>
+          <td class="font-mono">npm --prefix server run test:workflow</td>
+          <td>Linear, forks, cycles, self-loops, port checks</td>
+          <td><span class="text-success">10/10 Passed</span></td>
+        </tr>
+        <tr>
+          <td><strong>RxJS Stream Engine Suite</strong></td>
+          <td class="font-mono">npm --prefix server run test:stream</td>
+          <td>Observable, Subject, bufferCount, alert triggers</td>
+          <td><span class="text-success">10/10 Passed</span></td>
+        </tr>
+        <tr>
+          <td><strong>Mid-Project Master Audit</strong></td>
+          <td class="font-mono">npm --prefix server run audit:midproject</td>
+          <td>5k target, WS schemas, DAG sort, stream rules</td>
+          <td><span class="text-success">10/10 (100%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ingestion Throughput Stress</strong></td>
+          <td class="font-mono">npm --prefix server run benchmark:ingestion</td>
+          <td>10,000 frames in 500-sample batches (35.06 ms)</td>
+          <td><span class="text-success">285,255 writes/s</span></td>
+        </tr>
+        <tr>
+          <td><strong>TypeScript &amp; Vite Prod Build</strong></td>
+          <td class="font-mono">lint &amp; build (client + server)</td>
+          <td>Strict tsc + optimized Vite vendor chunks</td>
+          <td><span class="text-success">0 Errors</span></td>
+        </tr>
+        <tr>
+          <td><strong>Live REST Endpoint Probe</strong></td>
+          <td class="font-mono">/health, /machines, /ingest, /validate</td>
+          <td>Live Express HTTP server &amp; MQTT DAG check</td>
+          <td><span class="text-success">200/201 OK</span></td>
         </tr>
       </tbody>
     </table>
 
-    <!-- Section 7: Git Commits -->
-    <h2>📌 7. Complete Week 2 Commits Log (GitHub Remote Audit Trail)</h2>
-    <table>
-      <thead>
-        <tr>
-          <th style="width: 8%;">#</th>
-          <th style="width: 15%;">Commit SHA</th>
-          <th style="width: 14%;">Date</th>
-          <th style="width: 63%;">Commit Message & Delivered Scope</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>1</td>
-          <td class="font-mono">7fa3ecd</td>
-          <td>Nov 17</td>
-          <td>feat(server): initialize Express backend with WebSocket server and telemetry event schema</td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td class="font-mono">8f1438d</td>
-          <td>Nov 18</td>
-          <td>feat(server): implement telemetry ingestion API, static history endpoints, and event broadcaster</td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td class="font-mono">cbf98b8</td>
-          <td>Nov 19</td>
-          <td>feat(client): integrate WebSocket client hook with connection state, ping monitoring, and stream buffering</td>
-        </tr>
-        <tr>
-          <td>4</td>
-          <td class="font-mono">eccb1cf</td>
-          <td>Nov 20</td>
-          <td>feat(dashboard): connect static dashboard charts, live/static mode switcher, and Week 2 progress docs</td>
-        </tr>
-        <tr>
-          <td>5</td>
-          <td class="font-mono">e9e58a7</td>
-          <td>Nov 21</td>
-          <td>feat(dashboard): add static baseline calibration inspector and 5k writes/sec ingestion benchmark</td>
-        </tr>
-        <tr>
-          <td>6</td>
-          <td class="font-mono">4fc5dc1</td>
-          <td>Nov 23</td>
-          <td>fix(week-2): resolve live WebSocket stream propagation, fleet trace colors, baseline profile sync, and audio context handling</td>
-        </tr>
-        <tr>
-          <td>7</td>
-          <td class="font-mono">22b3d29</td>
-          <td>Nov 24</td>
-          <td>feat(workflow): implement React Flow JSON graph validator, DAG cycle detection, and REST workflow endpoints</td>
-        </tr>
-        <tr>
-          <td>8</td>
-          <td class="font-mono">6aa3254</td>
-          <td>Nov 25</td>
-          <td>feat(canvas): integrate Visual Workflow Canvas studio, RxJS reactive stream engine, and multi-tab layout</td>
-        </tr>
-        <tr>
-          <td>9</td>
-          <td class="font-mono">8ffa3fa</td>
-          <td>Nov 26 (Today)</td>
-          <td>feat(audit): integrate dynamic node builder, live canvas stream simulation, and mid-project review audit suite</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div style="margin-top: 14px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 9px; color: #64748b;">
-      <span>NexusFlow Visual IoT Telemetry & Rule Engine &bull; Mid-Project Review</span>
-      <span>Official Repository: github.com/prakharshukla2006/NexusFlow-Visual-IoT-Telemetry-Rule-Engine</span>
-      <span>Page 2 of 2</span>
+    <div style="margin-top: 10px; padding-top: 6px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 8.5px; color: #64748b;">
+      <span>NexusFlow &bull; Visual IoT Telemetry &amp; Rule Engine</span>
+      <span>github.com/prakharshukla2006/NexusFlow-Visual-IoT-Telemetry-Rule-Engine</span>
+      <span>Prakhar Shukla (Review Dossier)</span>
     </div>
   </div>
 </body>

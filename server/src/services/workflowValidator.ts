@@ -55,7 +55,14 @@ const VALID_METRICS = new Set<string>([
 
 const VALID_OPERATORS = new Set<string>(['>', '>=', '<', '<=', '==', '!=']);
 const VALID_SEVERITIES = new Set<string>(['info', 'warning', 'critical']);
-const VALID_ACTIONS = new Set<string>(['webhook', 'mock_sms', 'browser_push']);
+const VALID_ACTIONS = new Set<string>([
+  'webhook',
+  'mqtt',
+  'sms',
+  'mock_sms',
+  'browser_push',
+  'audio_beacon',
+]);
 
 export function validateWorkflowGraph(graph: WorkflowGraph): ValidationResult {
   const errors: string[] = [];

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Sliders, ShieldAlert, Check, RotateCcw } from 'lucide-react';
 import { MetricDefinition, SensorThresholds } from '../../types/telemetry';
 
@@ -19,6 +19,13 @@ export const ThresholdConfigModal: React.FC<ThresholdConfigModalProps> = ({
 }) => {
   const [warningVal, setWarningVal] = useState<number>(definition.thresholds.warning);
   const [criticalVal, setCriticalVal] = useState<number>(definition.thresholds.critical);
+
+  useEffect(() => {
+    if (isOpen) {
+      setWarningVal(definition.thresholds.warning);
+      setCriticalVal(definition.thresholds.critical);
+    }
+  }, [isOpen, definition]);
 
   if (!isOpen) return null;
 
@@ -74,7 +81,13 @@ export const ThresholdConfigModal: React.FC<ThresholdConfigModalProps> = ({
               max={definition.thresholds.critical * 1.1}
               step={definition.decimals === 2 ? 0.05 : 0.5}
               value={warningVal}
-              onChange={(e) => setWarningVal(parseFloat(e.target.value))}
+              onChange={(e) => {
+                const nextWarn = parseFloat(e.target.value);
+                setWarningVal(nextWarn);
+                if (criticalVal < nextWarn) {
+                  setCriticalVal(nextWarn);
+                }
+              }}
               className="w-full accent-amber-500 bg-industrial-800 h-2 rounded-lg cursor-pointer"
             />
             <p className="text-[10px] text-slate-400">

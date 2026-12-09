@@ -53,6 +53,19 @@ export const METRIC_DEFINITIONS: Record<string, MetricDefinition> = {
     },
     iconName: 'Zap',
   },
+  power: {
+    key: 'power',
+    label: 'Active Power Draw',
+    unit: 'kW',
+    decimals: 1,
+    color: '#a855f7',
+    thresholds: {
+      warning: 550.0,
+      critical: 650.0,
+      minNormal: 100.0,
+    },
+    iconName: 'Zap',
+  },
 };
 
 export const MOCK_MACHINES: MachineDevice[] = [

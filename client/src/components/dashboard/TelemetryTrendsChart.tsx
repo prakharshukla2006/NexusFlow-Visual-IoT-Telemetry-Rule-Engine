@@ -73,7 +73,24 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
   const [showThresholds, setShowThresholds] = useState<boolean>(true);
   const [showBrush, setShowBrush] = useState<boolean>(false);
 
-  const activeDefinition: MetricDefinition = METRIC_DEFINITIONS[selectedMetric];
+  const activeDefinition: MetricDefinition = METRIC_DEFINITIONS[selectedMetric] || METRIC_DEFINITIONS.temperature;
+
+  // Slice points based on selected timeframe window
+  const visibleData = React.useMemo(() => {
+    if (!data || data.length === 0) return [];
+    switch (timeframe) {
+      case '1m':
+        return data.slice(-10);
+      case '5m':
+        return data.slice(-18);
+      case '15m':
+        return data.slice(-24);
+      case '1h':
+      case 'live':
+      default:
+        return data;
+    }
+  }, [data, timeframe]);
 
   // Thresholds for the selected metric (custom or default)
   const warningThreshold = overrideThresholds?.warning ?? activeDefinition.thresholds.warning;
@@ -227,7 +244,7 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
       {/* Main Recharts Area Container */}
       <div className="h-80 w-full pt-2">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <AreaChart data={visibleData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="metricGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={activeDefinition.color} stopOpacity={0.35} />
@@ -351,7 +368,7 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
           )}
         </div>
         <div className="text-slate-400 mt-2 sm:mt-0">
-          Evaluated via Visual Rule Engine • Influx Buffer: {data.length} Samples
+          Evaluated via Visual Rule Engine • Influx Buffer: {visibleData.length}/{data.length} Samples
         </div>
       </div>
     </div>

@@ -225,6 +225,78 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
     };
   }, [workflowId, workflowName, nodes, edges]);
 
+  // Active source metric + unit helper for live node badges
+  const activeSourceMetric: MetricType = useMemo(() => {
+    const src = nodes.find((n) => n.type === 'dataSource');
+    return src?.data.metric || 'temperature';
+  }, [nodes]);
+
+  const getMetricUnit = (m: MetricType) => {
+    switch (m) {
+      case 'temperature': return '°C';
+      case 'vibration': return 'mm/s';
+      case 'pressure': return 'bar';
+      case 'rpm': return 'RPM';
+      case 'power': return 'kW';
+      default: return '';
+    }
+  };
+
+  const evaluateThresholdOp = (val: number, op: string = '>', lim: number = 85): boolean => {
+    switch (op) {
+      case '>': return val > lim;
+      case '<': return val < lim;
+      case '>=': return val >= lim;
+      case '<=': return val <= lim;
+      case '==': return Math.abs(val - lim) < 0.0001;
+      case '!=': return Math.abs(val - lim) >= 0.0001;
+      default: return false;
+    }
+  };
+
+  const liveMetricVal = useMemo(() => {
+    const fallbackDefaults: Record<MetricType, number> = {
+      temperature: 86.4,
+      vibration: 2.85,
+      pressure: 124.5,
+      rpm: 3240,
+      power: 450.2,
+    };
+    const v = currentLiveMetrics?.[activeSourceMetric];
+    return typeof v === 'number' ? v : fallbackDefaults[activeSourceMetric];
+  }, [currentLiveMetrics, activeSourceMetric]);
+
+  const activeMetricUnit = getMetricUnit(activeSourceMetric);
+
+  // Live cycle check via Kahn's topological sort
+  const hasDagCycle = useMemo(() => {
+    const nodeIds = new Set(nodes.map((n) => n.id));
+    const inDeg: Record<string, number> = {};
+    const adj: Record<string, string[]> = {};
+    nodeIds.forEach((id) => {
+      inDeg[id] = 0;
+      adj[id] = [];
+    });
+    for (const edge of edges) {
+      if (edge.source === edge.target) return true;
+      if (nodeIds.has(edge.source) && nodeIds.has(edge.target)) {
+        adj[edge.source].push(edge.target);
+        inDeg[edge.target]++;
+      }
+    }
+    const q = Object.keys(inDeg).filter((id) => inDeg[id] === 0);
+    let visited = 0;
+    while (q.length > 0) {
+      const curr = q.shift()!;
+      visited++;
+      for (const nxt of adj[curr]) {
+        inDeg[nxt]--;
+        if (inDeg[nxt] === 0) q.push(nxt);
+      }
+    }
+    return visited !== nodeIds.size;
+  }, [nodes, edges]);
+
   // Handle dragging
   const handleMouseDown = (e: React.MouseEvent, nodeId: string) => {
     e.stopPropagation();
@@ -233,22 +305,27 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
     if (!node) return;
 
     setDraggingNodeId(nodeId);
-    setDragOffset({
-      x: e.clientX - node.position.x,
-      y: e.clientY - node.position.y,
-    });
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (rect) {
+      setDragOffset({
+        x: e.clientX - rect.left - node.position.x,
+        y: e.clientY - rect.top - node.position.y,
+      });
+    } else {
+      setDragOffset({ x: 110, y: 40 });
+    }
   };
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
       if (!draggingNodeId || !canvasRef.current) return;
       const rect = canvasRef.current.getBoundingClientRect();
-      const rawX = e.clientX - rect.left - 20;
-      const rawY = e.clientY - rect.top - 20;
+      const rawX = e.clientX - rect.left - dragOffset.x;
+      const rawY = e.clientY - rect.top - dragOffset.y;
 
       // Bound within canvas area
-      const boundedX = Math.max(10, Math.min(rawX, rect.width - 240));
-      const boundedY = Math.max(10, Math.min(rawY, rect.height - 180));
+      const boundedX = Math.max(10, Math.min(rawX, rect.width - 235));
+      const boundedY = Math.max(10, Math.min(rawY, rect.height - 150));
 
       setNodes((prev) =>
         prev.map((n) =>
@@ -256,7 +333,7 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
         )
       );
     },
-    [draggingNodeId]
+    [draggingNodeId, dragOffset]
   );
 
   const handleMouseUp = () => {
@@ -329,31 +406,41 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
 
   // Local Kahn's algorithm fallback
   const runLocalKahnValidation = () => {
-    const nodeIds = new Set(nodes.map((n) => n.id));
+    const errors: string[] = [];
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
     const inDegree: Record<string, number> = {};
     const adj: Record<string, string[]> = {};
 
-    nodeIds.forEach((id) => {
+    if (!nodes.some((n) => n.type === 'dataSource')) {
+      errors.push('Workflow missing a DataSource node.');
+    }
+
+    nodeMap.forEach((_, id) => {
       inDegree[id] = 0;
       adj[id] = [];
     });
 
     for (const edge of edges) {
       if (edge.source === edge.target) {
-        setValidationResult({
-          status: 'invalid',
-          errors: [`Self-referential edge detected on node "${edge.source}"`],
-        });
-        return;
+        errors.push(`Self-referential edge detected on node "${edge.source}"`);
+        continue;
       }
-      if (nodeIds.has(edge.source) && nodeIds.has(edge.target)) {
+      const src = nodeMap.get(edge.source);
+      const dst = nodeMap.get(edge.target);
+      if (src?.type === 'actionAlert') {
+        errors.push(`ActionAlert node "${src.id}" cannot have outgoing connections.`);
+      }
+      if (dst?.type === 'dataSource') {
+        errors.push(`DataSource node "${dst.id}" cannot have incoming connections.`);
+      }
+      if (src && dst) {
         adj[edge.source].push(edge.target);
         inDegree[edge.target]++;
       }
     }
 
     const queue: string[] = [];
-    nodeIds.forEach((id) => {
+    nodeMap.forEach((_, id) => {
       if (inDegree[id] === 0) queue.push(id);
     });
 
@@ -367,10 +454,15 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
       }
     }
 
-    if (executionOrder.length !== nodeIds.size) {
+    if (executionOrder.length !== nodeMap.size) {
+      errors.push('Circular dependency detected! Kahn algorithm identified feedback cycle.');
+    }
+
+    if (errors.length > 0) {
       setValidationResult({
         status: 'invalid',
-        errors: ['Circular dependency detected! Kahn algorithm identified feedback cycle.'],
+        message: 'Workflow graph validation failed',
+        errors,
       });
     } else {
       setValidationResult({
@@ -669,6 +761,7 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
           ref={canvasRef}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
           className="lg:col-span-3 h-[520px] bg-industrial-950 border border-industrial-800 rounded-xl relative overflow-hidden shadow-inner cursor-crosshair bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:20px_20px]"
         >
           {/* Canvas Watermark */}
@@ -762,26 +855,29 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
 
                 {/* Node Body Details */}
                 <div className="space-y-1 text-xs">
-                  {node.type === 'dataSource' && (
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] text-slate-300">
-                        <span className="text-slate-400">Machine:</span>
-                        <span className="font-mono font-medium text-cyan-300">{node.data.machineId}</span>
+                  {node.type === 'dataSource' && (() => {
+                    const m = (node.data.metric || 'temperature') as MetricType;
+                    const unit = getMetricUnit(m);
+                    const reading = currentLiveMetrics?.[m] ?? liveMetricVal;
+                    return (
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[11px] text-slate-300">
+                          <span className="text-slate-400">Machine:</span>
+                          <span className="font-mono font-medium text-cyan-300">{node.data.machineId}</span>
+                        </div>
+                        <div className="flex justify-between text-[11px] text-slate-300">
+                          <span className="text-slate-400">Metric:</span>
+                          <span className="font-mono text-slate-200 capitalize">{node.data.metric}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-[11px] pt-1 border-t border-industrial-800">
+                          <span className="text-slate-400">Live Reading:</span>
+                          <span className="font-mono font-bold text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
+                            {reading.toFixed(m === 'vibration' ? 2 : m === 'rpm' ? 0 : 1)} {unit}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex justify-between text-[11px] text-slate-300">
-                        <span className="text-slate-400">Metric:</span>
-                        <span className="font-mono text-slate-200 capitalize">{node.data.metric}</span>
-                      </div>
-                      <div className="flex justify-between items-center text-[11px] pt-1 border-t border-industrial-800">
-                        <span className="text-slate-400">Live Reading:</span>
-                        <span className="font-mono font-bold text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
-                          {currentLiveMetrics && node.data.metric && currentLiveMetrics[node.data.metric] !== undefined
-                            ? `${currentLiveMetrics[node.data.metric].toFixed(1)} ${node.data.metric === 'temperature' ? '°C' : node.data.metric === 'vibration' ? 'mm/s' : 'bar'}`
-                            : '86.4 °C'}
-                        </span>
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {node.type === 'movingAverage' && (
                     <div className="space-y-1">
@@ -792,22 +888,22 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
                       <div className="flex justify-between items-center text-[11px] pt-1 border-t border-industrial-800">
                         <span className="text-slate-400">Rolling SMA:</span>
                         <span className="font-mono font-semibold text-blue-300 bg-blue-950/80 px-1.5 py-0.5 rounded border border-blue-500/30">
-                          {currentLiveMetrics?.temperature ? (currentLiveMetrics.temperature - 0.4).toFixed(1) : '85.8'} °C
+                          {liveMetricVal.toFixed(activeSourceMetric === 'vibration' ? 2 : activeSourceMetric === 'rpm' ? 0 : 1)} {activeMetricUnit}
                         </span>
                       </div>
                     </div>
                   )}
 
                   {node.type === 'thresholdCheck' && (() => {
-                    const temp = currentLiveMetrics?.temperature ?? 86.4;
                     const lim = node.data.limit ?? 85.0;
-                    const isExcursion = node.data.operator === '>' ? temp > lim : temp < lim;
+                    const op = node.data.operator || '>';
+                    const isExcursion = evaluateThresholdOp(liveMetricVal, op, lim);
                     return (
                       <div className="space-y-1">
                         <div className="flex justify-between text-[11px] text-slate-300">
                           <span className="text-slate-400">Condition:</span>
                           <span className="font-mono text-amber-300 font-bold">
-                            {node.data.operator} {lim}°C
+                            {op} {lim} {activeMetricUnit}
                           </span>
                         </div>
                         <div className="flex justify-between items-center text-[11px] pt-1 border-t border-industrial-800">
@@ -827,8 +923,18 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
                   })()}
 
                   {node.type === 'actionAlert' && (() => {
-                    const temp = currentLiveMetrics?.temperature ?? 86.4;
-                    const isAlarm = temp > 85.0;
+                    const upstreamEdge = edges.find((e) => e.target === node.id);
+                    const upstreamNode = upstreamEdge
+                      ? nodes.find((n) => n.id === upstreamEdge.source)
+                      : undefined;
+                    const isAlarm =
+                      upstreamNode?.type === 'thresholdCheck'
+                        ? evaluateThresholdOp(
+                            liveMetricVal,
+                            upstreamNode.data.operator || '>',
+                            upstreamNode.data.limit ?? 85.0
+                          )
+                        : liveMetricVal > 85.0;
                     return (
                       <div className="space-y-1">
                         <div className="flex justify-between text-[11px] text-slate-300">
@@ -1007,37 +1113,69 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
                 )}
 
                 {/* Edge Connection Section */}
-                <div className="pt-3 border-t border-industrial-800 space-y-2">
-                  <label className="block text-[11px] text-slate-400">Connect Output To Target Node</label>
-                  <div className="flex space-x-2">
-                    <select
-                      id="target-node-select"
-                      className="flex-1 bg-industrial-950 border border-industrial-700 rounded-lg px-2 py-1 text-slate-200 text-xs"
-                      defaultValue=""
-                    >
-                      <option value="" disabled>Select target node...</option>
-                      {nodes
-                        .filter((n) => n.id !== selectedNode.id)
-                        .map((n) => (
-                          <option key={n.id} value={n.id}>
-                            {n.id} ({n.type})
-                          </option>
-                        ))}
-                    </select>
-                    <button
-                      onClick={() => {
-                        const sel = document.getElementById('target-node-select') as HTMLSelectElement;
-                        if (sel && sel.value) {
-                          handleConnectEdge(sel.value);
-                          sel.value = '';
-                        }
-                      }}
-                      className="px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium"
-                    >
-                      Connect
-                    </button>
+                {selectedNode.type !== 'actionAlert' && (
+                  <div className="pt-3 border-t border-industrial-800 space-y-2">
+                    <label className="block text-[11px] text-slate-400">Connect Output To Target Node</label>
+                    <div className="flex space-x-2">
+                      <select
+                        id="target-node-select"
+                        className="flex-1 bg-industrial-950 border border-industrial-700 rounded-lg px-2 py-1 text-slate-200 text-xs"
+                        defaultValue=""
+                      >
+                        <option value="" disabled>Select target node...</option>
+                        {nodes
+                          .filter((n) => n.id !== selectedNode.id && n.type !== 'dataSource')
+                          .map((n) => (
+                            <option key={n.id} value={n.id}>
+                              {n.id} ({n.type})
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        onClick={() => {
+                          const sel = document.getElementById('target-node-select') as HTMLSelectElement;
+                          if (sel && sel.value) {
+                            handleConnectEdge(sel.value);
+                            sel.value = '';
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium"
+                      >
+                        Connect
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {/* Connected Edges List with Quick Unlink */}
+                {edges.some((e) => e.source === selectedNode.id || e.target === selectedNode.id) && (
+                  <div className="pt-2 border-t border-industrial-800 space-y-1.5">
+                    <span className="block text-[10px] font-mono text-slate-400 uppercase">
+                      Active Links
+                    </span>
+                    <div className="space-y-1 max-h-24 overflow-y-auto">
+                      {edges
+                        .filter((e) => e.source === selectedNode.id || e.target === selectedNode.id)
+                        .map((e) => (
+                          <div
+                            key={e.id}
+                            className="flex items-center justify-between bg-industrial-950 border border-industrial-800 rounded px-2 py-1 text-[10px] font-mono"
+                          >
+                            <span className="text-slate-300 truncate">
+                              {e.source} → {e.target}
+                            </span>
+                            <button
+                              onClick={() => handleDeleteEdge(e.id)}
+                              className="text-rose-400 hover:text-rose-300 ml-2 px-1"
+                              title="Remove connection"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="text-center py-8 text-slate-500 text-xs">
@@ -1058,8 +1196,8 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
             </div>
             <div className="flex justify-between">
               <span>DAG Compliant:</span>
-              <span className="font-mono text-emerald-400">
-                {edges.some((e) => e.id === 'e-cycle') ? 'NO (Cycle)' : 'YES (Kahn OK)'}
+              <span className={`font-mono ${hasDagCycle ? 'text-rose-400' : 'text-emerald-400'}`}>
+                {hasDagCycle ? 'NO (Cycle)' : 'YES (Kahn OK)'}
               </span>
             </div>
           </div>
@@ -1116,6 +1254,7 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
                     a.href = url;
                     a.download = `${workflowId}.json`;
                     a.click();
+                    URL.revokeObjectURL(url);
                   }}
                   className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white transition"
                 >

@@ -21,7 +21,7 @@ const defaultWorkflow: WorkflowGraph = {
     { id: 'src-1', type: 'dataSource', data: { machineId: 'T-101', metric: 'temperature' }, position: { x: 50, y: 150 } },
     { id: 'ma-1', type: 'movingAverage', data: { windowSize: 5 }, position: { x: 280, y: 150 } },
     { id: 'thresh-1', type: 'thresholdCheck', data: { operator: '>', limit: 85.0 }, position: { x: 520, y: 150 } },
-    { id: 'act-1', type: 'actionAlert', data: { severity: 'critical', actionType: 'webhook', destination: 'https://api.factory.internal/alerts' }, position: { x: 760, y: 150 } },
+    { id: 'act-1', type: 'actionAlert', data: { severity: 'critical', actionType: 'webhook', target: 'https://api.factory.internal/alerts', destination: 'https://api.factory.internal/alerts' }, position: { x: 760, y: 150 } },
   ],
   edges: [
     { id: 'e1-2', source: 'src-1', target: 'ma-1' },

@@ -14,14 +14,24 @@ import {
 interface SidebarProps {
   currentTab: string;
   onSelectTab: (tab: string) => void;
+  activeAlertCount?: number;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  currentTab,
+  onSelectTab,
+  activeAlertCount = 0,
+}) => {
   const navItems = [
     { id: 'dashboard', label: 'Live Telemetry Dashboard', icon: LayoutDashboard, badge: 'Live' },
     { id: 'canvas', label: 'Visual Rule Canvas', icon: GitBranch, badge: 'RxJS' },
-    { id: 'ingestion', label: 'Time Series Ingestion', icon: Radio, badge: 'MongoDB' },
-    { id: 'alerts', label: 'Alert Actions & Rules', icon: BellRing, badge: '3 Active' },
+    { id: 'ingestion', label: 'Time Series Ingestion', icon: Radio, badge: '5k/s' },
+    {
+      id: 'alerts',
+      label: 'Alert Actions & Rules',
+      icon: BellRing,
+      badge: activeAlertCount > 0 ? `${activeAlertCount} Active` : 'Clear',
+    },
     { id: 'audit', label: 'Audit & Stream Logs', icon: FileCode },
   ];
 

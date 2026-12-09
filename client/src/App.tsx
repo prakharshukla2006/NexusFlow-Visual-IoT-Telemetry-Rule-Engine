@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { AppLayout } from './components/layout/AppLayout';
 import { DeviceFilterBar } from './components/dashboard/DeviceFilterBar';
 import { SystemHealthBanner } from './components/dashboard/SystemHealthBanner';
@@ -59,6 +59,16 @@ export const App: React.FC = () => {
   const [isThresholdModalOpen, setIsThresholdModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Refs to avoid re-subscribing WebSocket or resetting intervals on state changes
+  const thresholdOverridesRef = useRef(thresholdOverrides);
+  thresholdOverridesRef.current = thresholdOverrides;
+  const selectedMachineIdRef = useRef(selectedMachineId);
+  selectedMachineIdRef.current = selectedMachineId;
+  const feedModeRef = useRef(feedMode);
+  feedModeRef.current = feedMode;
+  const isStreamingRef = useRef(isStreaming);
+  isStreamingRef.current = isStreaming;
+
   // Static baseline dataset (Week 2 static dashboard chart reference)
   const staticBaselineStore = useMemo<Record<string, TelemetryDataPoint[]>>(() => {
     const staticMap: Record<string, TelemetryDataPoint[]> = {};
@@ -87,42 +97,47 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  const handleTelemetryFromWebSocket = useCallback(
-    (point: TelemetryDataPoint) => {
-      setTelemetryStore((prevStore) => {
-        const currentList = prevStore[point.machineId] || [];
-        return {
-          ...prevStore,
-          [point.machineId]: [...currentList.slice(-29), point],
-        };
-      });
+  const handleTelemetryFromWebSocket = useCallback((point: TelemetryDataPoint) => {
+    if (feedModeRef.current === 'static_baseline' || !isStreamingRef.current) return;
 
-      setMachines((prevMachines) =>
-        prevMachines.map((m) => {
-          if (m.id !== point.machineId) return m;
-          const tempCrit = thresholdOverrides.temperature?.critical ?? 85.0;
-          const tempWarn = thresholdOverrides.temperature?.warning ?? 80.0;
-          return {
-            ...m,
-            metrics: {
-              temperature: point.temperature,
-              vibration: point.vibration,
-              pressure: point.pressure,
-              rpm: point.rpm,
-              power: point.power,
-            },
-            status:
-              point.temperature > tempCrit
-                ? 'critical'
-                : point.temperature > tempWarn
-                ? 'warning'
-                : 'operational',
-          };
-        })
-      );
-    },
-    [thresholdOverrides]
-  );
+    setTelemetryStore((prevStore) => {
+      const currentList = prevStore[point.machineId] || [];
+      return {
+        ...prevStore,
+        [point.machineId]: [...currentList.slice(-29), point],
+      };
+    });
+
+    const overrides = thresholdOverridesRef.current;
+    const tempCrit = overrides.temperature?.critical ?? 85.0;
+    const tempWarn = overrides.temperature?.warning ?? 80.0;
+    const vibCrit = overrides.vibration?.critical ?? 4.8;
+    const vibWarn = overrides.vibration?.warning ?? 3.5;
+
+    setMachines((prevMachines) =>
+      prevMachines.map((m) => {
+        if (m.id !== point.machineId) return m;
+        const nextStatus =
+          point.temperature > tempCrit || point.vibration > vibCrit
+            ? 'critical'
+            : point.temperature > tempWarn || point.vibration > vibWarn
+            ? 'warning'
+            : 'operational';
+        return {
+          ...m,
+          lastHeartbeat: 'Live',
+          metrics: {
+            temperature: point.temperature,
+            vibration: point.vibration,
+            pressure: point.pressure,
+            rpm: point.rpm,
+            power: point.power,
+          },
+          status: nextStatus,
+        };
+      })
+    );
+  }, []);
 
   // WebSocket Telemetry Hook integration (Week 2)
   const { networkStats, reconnect } = useWebSocketTelemetry({
@@ -174,26 +189,40 @@ export const App: React.FC = () => {
         hour12: false,
       });
 
+      const overrides = thresholdOverridesRef.current;
+      const tempCrit = overrides.temperature?.critical ?? 85.0;
+      const tempWarn = overrides.temperature?.warning ?? 80.0;
+      const vibCrit = overrides.vibration?.critical ?? 4.8;
+      const vibWarn = overrides.vibration?.warning ?? 3.5;
+
+      const latestByMachine: Record<string, TelemetryDataPoint> = {};
+
       setTelemetryStore((prevStore) => {
         const nextStore = { ...prevStore };
 
-        machines.forEach((machine) => {
-          const currentList = nextStore[machine.id] || [];
+        MOCK_MACHINES.forEach((baseMachine) => {
+          const currentList = nextStore[baseMachine.id] || [];
           const lastPoint = currentList[currentList.length - 1];
+          if (!lastPoint) return;
 
-          // Small random walk around current readings
+          // Gentle mean-reverting random walk around each machine's baseline profile
+          const tempPull = (baseMachine.metrics.temperature - lastPoint.temperature) * 0.08;
           const newTemp = Number(
-            (lastPoint.temperature + (Math.random() * 1.6 - 0.78)).toFixed(1)
+            Math.max(45, Math.min(115, lastPoint.temperature + tempPull + (Math.random() * 1.4 - 0.7))).toFixed(1)
           );
+          const vibPull = (baseMachine.metrics.vibration - lastPoint.vibration) * 0.1;
           const newVib = Number(
-            (Math.max(0.4, lastPoint.vibration + (Math.random() * 0.4 - 0.2))).toFixed(2)
+            Math.max(0.4, Math.min(8.0, lastPoint.vibration + vibPull + (Math.random() * 0.36 - 0.18))).toFixed(2)
           );
+          const pressPull = (baseMachine.metrics.pressure - lastPoint.pressure) * 0.1;
           const newPress = Number(
-            (lastPoint.pressure + (Math.random() * 2 - 1)).toFixed(1)
+            Math.max(60, Math.min(200, lastPoint.pressure + pressPull + (Math.random() * 2 - 1))).toFixed(1)
           );
-          const newRpm = Math.round(lastPoint.rpm + (Math.random() * 30 - 15));
+          const rpmPull = (baseMachine.metrics.rpm - lastPoint.rpm) * 0.1;
+          const newRpm = Math.max(800, Math.min(4200, Math.round(lastPoint.rpm + rpmPull + (Math.random() * 30 - 15))));
+          const powerPull = (baseMachine.metrics.power - lastPoint.power) * 0.1;
           const newPower = Number(
-            (lastPoint.power + (Math.random() * 8 - 4)).toFixed(1)
+            Math.max(80, Math.min(750, lastPoint.power + powerPull + (Math.random() * 8 - 4))).toFixed(1)
           );
 
           // Calculate 5-point moving average
@@ -205,18 +234,16 @@ export const App: React.FC = () => {
             (recentPoints.reduce((acc, p) => acc + p.vibration, 0) / recentPoints.length).toFixed(2)
           );
 
-          const tempCrit = thresholdOverrides.temperature?.critical ?? 85.0;
-          const vibCrit = thresholdOverrides.vibration?.critical ?? 4.8;
           const isAnomaly = newTemp > tempCrit || newVib > vibCrit;
 
-          if (isAnomaly && machine.id === selectedMachineId) {
+          if (isAnomaly && baseMachine.id === selectedMachineIdRef.current) {
             audioAlert.playCriticalAlarm();
           }
 
           const newPoint: TelemetryDataPoint = {
             timestamp: now,
             timeFormatted,
-            machineId: machine.id,
+            machineId: baseMachine.id,
             temperature: newTemp,
             vibration: newVib,
             pressure: newPress,
@@ -227,23 +254,23 @@ export const App: React.FC = () => {
             isAnomaly,
           };
 
+          latestByMachine[baseMachine.id] = newPoint;
           // Maintain sliding window buffer of 30 points
-          nextStore[machine.id] = [...currentList.slice(-29), newPoint];
+          nextStore[baseMachine.id] = [...currentList.slice(-29), newPoint];
         });
 
         return nextStore;
       });
 
-      // Update machine instantaneous readings
+      // Update machine instantaneous readings synchronously from the newly computed points
       setMachines((prevMachines) =>
         prevMachines.map((m) => {
-          const stream = telemetryStore[m.id];
-          if (!stream || stream.length === 0) return m;
-          const latest = stream[stream.length - 1];
-          const tempCrit = thresholdOverrides.temperature?.critical ?? 85.0;
+          const latest = latestByMachine[m.id];
+          if (!latest) return m;
 
           return {
             ...m,
+            lastHeartbeat: '1s ago',
             metrics: {
               temperature: latest.temperature,
               vibration: latest.vibration,
@@ -252,9 +279,9 @@ export const App: React.FC = () => {
               power: latest.power,
             },
             status:
-              latest.temperature > tempCrit
+              latest.temperature > tempCrit || latest.vibration > vibCrit
                 ? 'critical'
-                : latest.temperature > (thresholdOverrides.temperature?.warning ?? 80.0)
+                : latest.temperature > tempWarn || latest.vibration > vibWarn
                 ? 'warning'
                 : 'operational',
           };
@@ -263,7 +290,7 @@ export const App: React.FC = () => {
     }, tickIntervalMs);
 
     return () => clearInterval(interval);
-  }, [telemetryStore, machines, thresholdOverrides, isStreaming, streamSpeed, selectedMachineId, feedMode, networkStats.status]);
+  }, [isStreaming, streamSpeed, feedMode, networkStats.status]);
 
   const handleAcknowledgeAlert = (id: string) => {
     setAlerts((prev) =>
@@ -317,6 +344,7 @@ export const App: React.FC = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
     setToastMessage(`Exported ${dataToExport.length} samples for ${selectedMachineId} to CSV`);
   };
 
@@ -370,6 +398,7 @@ export const App: React.FC = () => {
             selectedMachine={selectedMachine}
             totalMachines={machines.length}
             anomalyCount={selectedMachine.status !== 'operational' ? 1 : 0}
+            latencyMs={networkStats.latencyMs}
           />
 
           {/* Stream Playback & SCADA View Controls */}

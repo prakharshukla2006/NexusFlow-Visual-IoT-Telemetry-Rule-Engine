@@ -6,14 +6,17 @@ interface SystemHealthBannerProps {
   selectedMachine: MachineDevice;
   totalMachines: number;
   anomalyCount: number;
+  latencyMs?: number;
 }
 
 export const SystemHealthBanner: React.FC<SystemHealthBannerProps> = ({
   selectedMachine,
   totalMachines,
   anomalyCount,
+  latencyMs,
 }) => {
-  const isWarning = selectedMachine.status === 'warning' || selectedMachine.status === 'critical';
+  const isCritical = selectedMachine.status === 'critical';
+  const isWarning = selectedMachine.status === 'warning' || isCritical;
 
   return (
     <div className="bg-industrial-900 border border-industrial-800 rounded-xl p-5 shadow-xl relative overflow-hidden">
@@ -35,12 +38,18 @@ export const SystemHealthBanner: React.FC<SystemHealthBannerProps> = ({
               className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                 selectedMachine.status === 'operational'
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                  : isCritical
+                  ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
                   : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  selectedMachine.status === 'operational' ? 'bg-emerald-400' : 'bg-amber-400 animate-ping'
+                  selectedMachine.status === 'operational'
+                    ? 'bg-emerald-400'
+                    : isCritical
+                    ? 'bg-rose-500 animate-ping'
+                    : 'bg-amber-400 animate-ping'
                 }`}
               />
               <span className="capitalize">{selectedMachine.status} Status</span>
@@ -100,8 +109,15 @@ export const SystemHealthBanner: React.FC<SystemHealthBannerProps> = ({
             <Radio className="w-4 h-4 text-cyan-400" />
             <div className="text-left">
               <div className="text-slate-400 text-[10px] uppercase">Telemetry Latency</div>
-              <div className="text-base font-bold text-cyan-300">8.4 ms</div>
+              <div className="text-base font-bold text-cyan-300">
+                {latencyMs && latencyMs > 0 ? `${latencyMs} ms` : '8.4 ms'}
+              </div>
             </div>
+          </div>
+
+          <div className="bg-industrial-850 px-3 py-2 rounded-lg border border-industrial-800 text-left hidden xl:block">
+            <div className="text-slate-400 text-[10px] uppercase">Monitored Fleet</div>
+            <div className="text-base font-bold text-slate-200">{totalMachines} Units</div>
           </div>
         </div>
       </div>

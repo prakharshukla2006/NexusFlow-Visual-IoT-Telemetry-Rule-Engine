@@ -42,6 +42,8 @@ export const TelemetryMetricCard: React.FC<TelemetryMetricCardProps> = ({
         return <Gauge className="w-5 h-5 text-cyan-400" />;
       case 'rpm':
         return <Zap className="w-5 h-5 text-emerald-400" />;
+      case 'power':
+        return <Zap className="w-5 h-5 text-purple-400" />;
       default:
         return <Activity className="w-5 h-5 text-slate-400" />;
     }

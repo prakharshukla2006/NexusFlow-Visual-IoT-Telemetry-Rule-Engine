@@ -120,6 +120,14 @@ export function initializeStaticTelemetryHistory() {
   });
 }
 
+// Anchor nominal baselines for gentle mean-reverting drift
+const BASELINE_ANCHORS: Record<string, { temp: number; vib: number; press: number; rpm: number; power: number }> = {
+  'T-101': { temp: 86.4, vib: 2.85, press: 124.5, rpm: 3240, power: 450.2 },
+  'C-204': { temp: 68.2, vib: 1.42, press: 152.0, rpm: 2980, power: 310.8 },
+  'H-302': { temp: 71.5, vib: 2.10, press: 138.2, rpm: 1450, power: 185.0 },
+  'G-501': { temp: 62.0, vib: 0.95, press: 98.4, rpm: 3000, power: 620.0 },
+};
+
 // Background simulator loop
 export function startTelemetryBroadcaster() {
   initializeStaticTelemetryHistory();
@@ -137,13 +145,33 @@ export function startTelemetryBroadcaster() {
     });
 
     INITIAL_FLEET_MACHINES.forEach((machine) => {
-      // Natural sensor fluctuation
-      const drift = Math.random() * 1.2 - 0.58;
-      const newTemp = Number((machine.temperature + drift).toFixed(1));
-      const newVib = Number((Math.max(0.4, machine.vibration + (Math.random() * 0.3 - 0.15))).toFixed(2));
-      const newPress = Number((machine.pressure + (Math.random() * 1.5 - 0.75)).toFixed(1));
-      const newRpm = Math.round(machine.rpm + (Math.random() * 24 - 12));
-      const newPower = Number((machine.power + (Math.random() * 6 - 3)).toFixed(1));
+      const anchor = BASELINE_ANCHORS[machine.id] || {
+        temp: machine.temperature,
+        vib: machine.vibration,
+        press: machine.pressure,
+        rpm: machine.rpm,
+        power: machine.power,
+      };
+
+      // Mean-reverting bounded sensor fluctuation
+      const tempPull = (anchor.temp - machine.temperature) * 0.08;
+      const newTemp = Number(
+        Math.max(45, Math.min(115, machine.temperature + tempPull + (Math.random() * 1.2 - 0.6))).toFixed(1)
+      );
+      const vibPull = (anchor.vib - machine.vibration) * 0.1;
+      const newVib = Number(
+        Math.max(0.4, Math.min(8.0, machine.vibration + vibPull + (Math.random() * 0.3 - 0.15))).toFixed(2)
+      );
+      const pressPull = (anchor.press - machine.pressure) * 0.1;
+      const newPress = Number(
+        Math.max(60, Math.min(200, machine.pressure + pressPull + (Math.random() * 1.5 - 0.75))).toFixed(1)
+      );
+      const rpmPull = (anchor.rpm - machine.rpm) * 0.1;
+      const newRpm = Math.max(800, Math.min(4200, Math.round(machine.rpm + rpmPull + (Math.random() * 24 - 12))));
+      const powerPull = (anchor.power - machine.power) * 0.1;
+      const newPower = Number(
+        Math.max(80, Math.min(750, machine.power + powerPull + (Math.random() * 6 - 3))).toFixed(1)
+      );
 
       machine.temperature = newTemp;
       machine.vibration = newVib;

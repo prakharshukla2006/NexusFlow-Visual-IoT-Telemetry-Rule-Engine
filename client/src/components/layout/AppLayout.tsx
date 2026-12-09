@@ -28,12 +28,17 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   return (
     <div className="flex h-screen bg-industrial-950 text-slate-100 overflow-hidden">
       {/* Left Sidebar */}
-      <Sidebar currentTab={activeTab} onSelectTab={handleSelectTab} />
+      <Sidebar
+        currentTab={activeTab}
+        onSelectTab={handleSelectTab}
+        activeAlertCount={activeAlertCount}
+      />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Navbar
           activeAlertCount={activeAlertCount}
+          onOpenAlertsModal={() => handleSelectTab('alerts')}
           onOpenWsDiagnostics={onOpenWsDiagnostics}
           wsStatus={wsStatus}
           feedMode={feedMode}
