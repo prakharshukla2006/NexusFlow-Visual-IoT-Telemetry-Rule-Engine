@@ -12,6 +12,7 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react';
+import { API_BASE_URL } from '../../config/apiConfig';
 
 export const IngestionBenchmarkConsole: React.FC = () => {
   const [isRunningBenchmark, setIsRunningBenchmark] = useState(false);
@@ -73,7 +74,7 @@ export const IngestionBenchmarkConsole: React.FC = () => {
   const handleManualInject = async () => {
     setInjectStatus('Dispatching frame to POST /api/telemetry/ingest...');
     try {
-      const resp = await fetch('http://localhost:4000/api/telemetry/ingest', {
+      const resp = await fetch(`${API_BASE_URL}/api/telemetry/ingest`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

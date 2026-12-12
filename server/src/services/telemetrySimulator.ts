@@ -219,8 +219,9 @@ export function startTelemetryBroadcaster() {
       // Broadcast frame via WebSocket Server
       wsServer.broadcastTelemetry(frame);
 
-      // Feed into active reactive stream rule pipelines
-      WorkflowExecutionRegistry.getInstance().feedTelemetry({
+      // Feed into active reactive stream rule pipelines (which broadcast rule:alert via server bridge)
+      const registry = WorkflowExecutionRegistry.getInstance();
+      registry.feedTelemetry({
         machineId: machine.id,
         timestamp: now,
         metrics: {
@@ -232,8 +233,12 @@ export function startTelemetryBroadcaster() {
         },
       });
 
-      // Periodically trigger a rule alert if anomaly sustained
-      if (isAnomaly && tickCount % 5 === 0) {
+      // Fallback safety alert only if no active compiled RxJS rule monitors this machine
+      const hasCompiledRule = registry
+        .getActiveWorkflows()
+        .some((wf) => wf.machineId === machine.id);
+
+      if (!hasCompiledRule && isAnomaly && tickCount % 5 === 0) {
         const alertPayload: WsRuleAlertPayload = {
           id: `ALT-${Date.now().toString().slice(-4)}`,
           ruleId: newTemp > 85.0 ? 'RULE-HIGH-TEMP' : 'RULE-VIB-SPIKE',
@@ -244,7 +249,8 @@ export function startTelemetryBroadcaster() {
           severity: newTemp > 88.0 ? 'critical' : 'warning',
           threshold: newTemp > 85.0 ? 85.0 : 3.5,
           actualValue: newTemp > 85.0 ? newTemp : newVib,
-          timestamp: 'Just now',
+          timestamp: timeFormatted,
+          actionType: 'webhook',
           actionStatus: 'pending',
           actionDestination: 'Webhook Queue / Mock SMS',
         };

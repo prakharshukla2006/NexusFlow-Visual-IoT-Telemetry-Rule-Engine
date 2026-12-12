@@ -14,10 +14,11 @@ import { StaticBaselineInspector } from './components/dashboard/StaticBaselineIn
 import { EquipmentHealthRadar } from './components/dashboard/EquipmentHealthRadar';
 import { FleetComparativeOverlayChart } from './components/dashboard/FleetComparativeOverlayChart';
 import { MetricDistributionHistogram } from './components/dashboard/MetricDistributionHistogram';
+import { LiveRuleStatusBar } from './components/dashboard/LiveRuleStatusBar';
 import { VisualWorkflowCanvas } from './components/canvas/VisualWorkflowCanvas';
 import { AlertRulesManager } from './components/alerts/AlertRulesManager';
 import { IngestionBenchmarkConsole } from './components/ingestion/IngestionBenchmarkConsole';
-import { AuditLogViewer } from './components/audit/AuditLogViewer';
+import { AuditLogViewer, AuditLogEntry, INITIAL_AUDIT_LOGS } from './components/audit/AuditLogViewer';
 import { useWebSocketTelemetry } from './hooks/useWebSocketTelemetry';
 import { audioAlert } from './utils/audioAlert';
 import {
@@ -39,6 +40,23 @@ export const App: React.FC = () => {
   const [selectedMachineId, setSelectedMachineId] = useState<string>('T-101');
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('temperature');
   const [alerts, setAlerts] = useState<RuleAlertEvent[]>(INITIAL_ALERTS);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
+
+  const appendAuditLog = useCallback(
+    (entry: { level: 'INFO' | 'WARN' | 'CRIT' | 'DAG'; source: string; message: string; metadata?: string }) => {
+      const now = new Date();
+      const ts = `${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}.${String(now.getMilliseconds()).padStart(3, '0')}`;
+      setAuditLogs((prev) => [
+        {
+          id: `LOG-${Date.now().toString().slice(-5)}`,
+          timestamp: ts,
+          ...entry,
+        },
+        ...prev.slice(0, 49),
+      ]);
+    },
+    []
+  );
 
   // Active Navigation Tab: 'dashboard' | 'canvas' | 'ingestion' | 'alerts' | 'audit'
   const [activeTab, setActiveTab] = useState<string>('dashboard');
@@ -87,15 +105,24 @@ export const App: React.FC = () => {
     return initial;
   });
 
-  const handleAlertFromWebSocket = useCallback((newAlert: RuleAlertEvent) => {
-    setAlerts((prev) => [newAlert, ...prev.slice(0, 9)]);
-    setToastMessage(`New Alert: ${newAlert.ruleName} on ${newAlert.machineName}`);
-    if (newAlert.severity === 'critical') {
-      audioAlert.playCriticalAlarm();
-    } else if (newAlert.severity === 'warning') {
-      audioAlert.playWarningBeep();
-    }
-  }, []);
+  const handleAlertFromWebSocket = useCallback(
+    (newAlert: RuleAlertEvent) => {
+      setAlerts((prev) => [newAlert, ...prev.slice(0, 9)]);
+      setToastMessage(`New Alert: ${newAlert.ruleName} on ${newAlert.machineName}`);
+      appendAuditLog({
+        level: newAlert.severity === 'critical' ? 'CRIT' : newAlert.severity === 'warning' ? 'WARN' : 'INFO',
+        source: 'RxJSRuleEvent',
+        message: `${newAlert.ruleName} triggered on ${newAlert.machineId} (${newAlert.metric}: ${newAlert.actualValue})`,
+        metadata: `Threshold: ${newAlert.threshold} • Action: ${newAlert.actionDestination}`,
+      });
+      if (newAlert.severity === 'critical') {
+        audioAlert.playCriticalAlarm();
+      } else if (newAlert.severity === 'warning') {
+        audioAlert.playWarningBeep();
+      }
+    },
+    [appendAuditLog]
+  );
 
   const handleTelemetryFromWebSocket = useCallback((point: TelemetryDataPoint) => {
     if (feedModeRef.current === 'static_baseline' || !isStreamingRef.current) return;
@@ -303,6 +330,12 @@ export const App: React.FC = () => {
       ...prev,
       [selectedMetric]: newThresholds,
     }));
+    appendAuditLog({
+      level: 'INFO',
+      source: 'RuleConfig',
+      message: `Updated ${currentMetricDef.label} limits for live evaluation`,
+      metadata: `Warn: ${newThresholds.warning} • Crit: ${newThresholds.critical}`,
+    });
     setToastMessage(`Updated ${currentMetricDef.label} limits: Warn ${newThresholds.warning}, Crit ${newThresholds.critical}`);
   };
 
@@ -345,6 +378,11 @@ export const App: React.FC = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    appendAuditLog({
+      level: 'INFO',
+      source: 'AuditExport',
+      message: `Exported ${dataToExport.length} telemetry samples for ${selectedMachineId} to CSV`,
+    });
     setToastMessage(`Exported ${dataToExport.length} samples for ${selectedMachineId} to CSV`);
   };
 
@@ -370,7 +408,11 @@ export const App: React.FC = () => {
 
       {/* View Switcher based on Sidebar Navigation */}
       {activeTab === 'canvas' ? (
-        <VisualWorkflowCanvas currentLiveMetrics={selectedMachine.metrics} />
+        <VisualWorkflowCanvas
+          currentLiveMetrics={selectedMachine.metrics}
+          selectedMachineId={selectedMachineId}
+          onAuditEvent={appendAuditLog}
+        />
       ) : activeTab === 'alerts' ? (
         <AlertRulesManager
           alerts={alerts}
@@ -383,7 +425,7 @@ export const App: React.FC = () => {
       ) : activeTab === 'ingestion' ? (
         <IngestionBenchmarkConsole />
       ) : activeTab === 'audit' ? (
-        <AuditLogViewer />
+        <AuditLogViewer logs={auditLogs} />
       ) : (
         <>
           {/* Top Device Filter Bar */}
@@ -399,6 +441,13 @@ export const App: React.FC = () => {
             totalMachines={machines.length}
             anomalyCount={selectedMachine.status !== 'operational' ? 1 : 0}
             latencyMs={networkStats.latencyMs}
+          />
+
+          {/* Live RxJS Rule Execution Status Strip (Week 3) */}
+          <LiveRuleStatusBar
+            latestAlert={alerts[0]}
+            wsConnected={networkStats.status === 'connected'}
+            onOpenCanvas={() => setActiveTab('canvas')}
           />
 
           {/* Stream Playback & SCADA View Controls */}
@@ -457,6 +506,7 @@ export const App: React.FC = () => {
               onOpenThresholdConfig={() => setIsThresholdModalOpen(true)}
               onExportCsv={handleExportCsv}
               feedMode={feedMode}
+              highlightAnomalies={highlightAnomalies}
             />
           ) : viewMode === 'dual' ? (
             <DualMetricsComparisonChart
@@ -464,6 +514,7 @@ export const App: React.FC = () => {
               machineId={selectedMachineId}
               tempThresholds={thresholdOverrides.temperature}
               vibThresholds={thresholdOverrides.vibration}
+              highlightAnomalies={highlightAnomalies}
             />
           ) : (
             <FleetComparativeOverlayChart

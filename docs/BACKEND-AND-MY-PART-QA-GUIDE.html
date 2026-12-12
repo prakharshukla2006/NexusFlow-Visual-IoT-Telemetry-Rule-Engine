@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusFlow — All Backend &amp; My Part (Dashboard + Alerts) Viva Questions &amp; Answers</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm 11mm 12mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      background-color: #ffffff;
+      line-height: 1.4;
+      font-size: 9.6px;
+    }
+
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #090d16 0%, #162238 100%);
+      color: #ffffff;
+      padding: 12px 16px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-card h1 {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+
+    .header-card h1 span {
+      color: #38bdf8;
+    }
+
+    .header-card p {
+      font-size: 9.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3.5px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 8.2px;
+      font-weight: 700;
+      font-family: 'Consolas', 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-cyan { background: #0284c7; color: #ffffff; }
+    .badge-emerald { background: #059669; color: #ffffff; }
+    .badge-purple { background: #7c3aed; color: #ffffff; }
+
+    h2 {
+      font-size: 11.8px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 2px;
+      margin-top: 8px;
+      margin-bottom: 5px;
+    }
+
+    h2.backend-hdr {
+      border-bottom-color: #7c3aed;
+    }
+
+    h2.mypart-hdr {
+      border-bottom-color: #059669;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'Consolas', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 1.5px 5.5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .tag-be { background: #6d28d9; }
+    .tag-ws { background: #0284c7; }
+    .tag-fe { background: #059669; }
+    .tag-qa { background: #b45309; }
+
+    .qna-box {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #6d28d9;
+      border-radius: 0 5px 5px 0;
+      padding: 5.5px 8.5px;
+      margin-bottom: 4.5px;
+      page-break-inside: avoid;
+    }
+
+    .qna-box.mypart {
+      border-left-color: #059669;
+      background-color: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .qna-box h4 {
+      font-size: 9.6px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .qna-box p {
+      color: #1e293b;
+      font-size: 9.2px;
+      line-height: 1.37;
+    }
+
+    .font-mono {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.3px;
+      background: #e2e8f0;
+      padding: 0.5px 3px;
+      border-radius: 2px;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 6px 0;
+      font-size: 8.8px;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 8px;
+      letter-spacing: 0.4px;
+      padding: 4px 6px;
+      text-align: left;
+      border: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 3.5px 6px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    @media print {
+      body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <div>
+        <h1>NEXUS<span>FLOW</span> &bull; Complete Backend &amp; My Part Viva Q&amp;A</h1>
+        <p>Every Expected Examiner Question on Backend Engine + Member 4 Real-Time Dashboard &amp; Alerts</p>
+        <p style="color: #94a3b8; margin-top: 2px;">
+          Student: <strong style="color: #ffffff;">Prakhar Shukla</strong> (Solo Full-Stack) &bull; Verified Against Current Codebase
+        </p>
+      </div>
+      <div class="meta-badges">
+        <span class="badge badge-purple">Part A: 11 Backend Q&amp;As</span>
+        <span class="badge badge-emerald">Part B: 9 Dashboard &amp; Alert Q&amp;As</span>
+        <span class="badge badge-cyan">42/42 Tests &amp; Live Routes</span>
+      </div>
+    </div>
+
+    <!-- PART A: BACKEND QUESTIONS -->
+    <h2 class="backend-hdr">Part A: All Backend Questions &amp; Answers (<span class="font-mono">server/src/</span>)</h2>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">Server Core</span> Q1: How is your backend structured, and how do REST APIs and WebSockets share the same port?</h4>
+      <p><strong>Answer:</strong> Built in Node.js + Express + TypeScript (<span class="font-mono">server/src/server.ts</span>). Express handles JSON middleware, CORS, and mounted route modules (<span class="font-mono">telemetryRoutes.ts</span> and <span class="font-mono">workflowRoutes.ts</span>). I wrap Express in <span class="font-mono">http.createServer(app)</span> and pass that HTTP server to <span class="font-mono">new NexusWebSocketServer(server)</span> on path <span class="font-mono">/ws/telemetry</span> so both HTTP REST and RFC 6455 WebSocket upgrades run on port <span class="font-mono">4000</span>.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">REST APIs</span> Q2: List all backend endpoints and what each one does.</h4>
+      <p><strong>Answer:</strong> Telemetry routes: <span class="font-mono">GET /health</span> (server &amp; client count), <span class="font-mono">GET /api/machines</span> (fleet snapshots), <span class="font-mono">GET /api/telemetry/history/:machineId</span> (static baseline 30&ndash;50 samples), <span class="font-mono">POST /api/telemetry/ingest</span> (validates frame, broadcasts over WS, feeds RxJS engine). Workflow routes: <span class="font-mono">POST /api/workflows/validate</span>, <span class="font-mono">POST /api/workflows</span>, <span class="font-mono">POST /api/workflows/:id/deploy</span>, <span class="font-mono">GET /api/workflows</span>, <span class="font-mono">GET /api/workflows/active/pipelines</span>, <span class="font-mono">GET /api/workflows/alerts</span>, <span class="font-mono">POST /api/workflows/simulate-tick</span>, and <span class="font-mono">DELETE /api/workflows/:id</span>.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-ws">WebSocket Hub</span> Q3: How does <span class="font-mono">wsServer.ts</span> manage client connections, subscriptions, and stale sockets?</h4>
+      <p><strong>Answer:</strong> Each new socket gets a unique <span class="font-mono">clientId</span>, <span class="font-mono">isAlive = true</span>, default subscription <span class="font-mono">'*'</span>, and an immediate <span class="font-mono">connection:established</span> handshake. Clients send <span class="font-mono">telemetry:subscribe</span>/<span class="font-mono">unsubscribe</span> to filter machines. A 30-second heartbeat interval pings all clients and calls <span class="font-mono">terminate()</span> on unresponsive connections to prevent zombie socket leaks.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-ws">Protocol</span> Q4: What WebSocket events exist, and how do you measure network latency (RTT)?</h4>
+      <p><strong>Answer:</strong> Defined in <span class="font-mono">events.ts</span> &amp; <span class="font-mono">websocket-protocol-spec.md</span>: client-to-server (<span class="font-mono">client:ping</span>, <span class="font-mono">telemetry:subscribe</span>, <span class="font-mono">telemetry:unsubscribe</span>, <span class="font-mono">telemetry:request_history</span>) and server-to-client (<span class="font-mono">connection:established</span>, <span class="font-mono">server:pong</span>, <span class="font-mono">telemetry:data</span>, <span class="font-mono">telemetry:history</span>, <span class="font-mono">rule:alert</span>). Every 5s the client sends <span class="font-mono">clientTime</span> in <span class="font-mono">client:ping</span>; on <span class="font-mono">server:pong</span>, latency equals <span class="font-mono">Date.now() - lastPingSent</span>.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">Simulator</span> Q5: How does your backend generate telemetry, and how do you stop values from drifting away?</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">startTelemetryBroadcaster()</span> in <span class="font-mono">telemetrySimulator.ts</span> runs every 2 seconds across all 4 machines (<span class="font-mono">T-101</span>, <span class="font-mono">C-204</span>, <span class="font-mono">H-302</span>, <span class="font-mono">G-501</span>). It uses a <strong>mean-reverting bounded random walk</strong> pulled softly toward <span class="font-mono">BASELINE_ANCHORS</span> and clamped to physical limits (e.g., Temp 45&ndash;115&deg;C), computes a 5-point SMA (<span class="font-mono">tempWindow</span>/<span class="font-mono">vibWindow</span>), pushes frames over WebSocket, and feeds them to active RxJS workflows.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">Ingestion</span> Q6: How does <span class="font-mono">POST /api/telemetry/ingest</span> work, and how did you hit 285,255 writes/sec?</h4>
+      <p><strong>Answer:</strong> It validates required fields (<span class="font-mono">machineId</span>, <span class="font-mono">temperature</span>), builds a normalized <span class="font-mono">WsTelemetryFramePayload</span>, broadcasts it immediately over WebSockets, feeds <span class="font-mono">WorkflowExecutionRegistry</span>, and returns HTTP <span class="font-mono">201 Created</span>. In <span class="font-mono">ingestion-benchmark.js</span>, processing 10,000 records in 500-sample batches into bounded memory completed in <strong>35.06 ms = 285,255 writes/sec</strong> (+0.32 MB heap delta), beating the 5,000 target by 57&times;.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">Memory</span> Q7: How do you guarantee zero memory leaks during continuous 24/7 telemetry runs?</h4>
+      <p><strong>Answer:</strong> Every server collection has strict FIFO bounds: <span class="font-mono">machineHistoryStore</span> shifts out older entries beyond 50 samples, <span class="font-mono">tempWindow</span>/<span class="font-mono">vibWindow</span> stay capped at 5 samples, and <span class="font-mono">alertHistory</span> in <span class="font-mono">WorkflowExecutionRegistry</span> pops items beyond 50 alerts.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">DAG Validator</span> Q8: What checks does <span class="font-mono">workflowValidator.ts</span> perform on visual rule JSON?</h4>
+      <p><strong>Answer:</strong> It enforces: (1) valid <span class="font-mono">workflowId</span> &amp; <span class="font-mono">name</span>; (2) unique node IDs and valid types (<span class="font-mono">dataSource</span>, <span class="font-mono">movingAverage</span>, <span class="font-mono">thresholdCheck</span>, <span class="font-mono">actionAlert</span>); (3) parameter bounds (<span class="font-mono">windowSize</span> integer 1&ndash;100, numeric limit, valid operators <span class="font-mono">&gt;, &gt;=, &lt;, &lt;=, ==, !=</span>, valid action channels <span class="font-mono">webhook, mqtt, sms, mock_sms, browser_push, audio_beacon</span>); (4) semantic ports (no outgoing edges from <span class="font-mono">actionAlert</span>, no incoming edges to <span class="font-mono">dataSource</span>); and (5) cycle detection.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">Algorithm</span> Q9: Explain Kahn's Topological Sort for DAG cycle rejection in your backend.</h4>
+      <p><strong>Answer:</strong> Build an adjacency list and <span class="font-mono">inDegree</span> map for every vertex. Enqueue all nodes with <span class="font-mono">inDegree === 0</span>. Pop nodes from the queue into <span class="font-mono">executionOrder</span> and decrement each neighbor's in-degree (enqueuing neighbors reaching 0). Total runtime is <strong>O(V + E)</strong>. If <span class="font-mono">executionOrder.length !== nodes.length</span>, remaining nodes prove a cyclic dependency loop and validation returns HTTP <span class="font-mono">400</span>.</p>
+    </div>
+
+    <div class="page-break"></div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">RxJS Engine</span> Q10: How does <span class="font-mono">compileGraphToPipeline</span> turn JSON into a live rule stream without <span class="font-mono">eval()</span>?</h4>
+      <p><strong>Answer:</strong> In <span class="font-mono">reactiveStreamEngine.ts</span>, validated graphs instantiate a reactive <span class="font-mono">Subject&lt;TelemetryStreamEvent&gt;</span> piped through: <span class="font-mono">filter</span> (machine + metric) &rarr; <span class="font-mono">map</span> (extract numeric reading) &rarr; <span class="font-mono">bufferCount(windowSize, 1)</span> (sliding window) &rarr; <span class="font-mono">map</span> (mean calculation) &rarr; <span class="font-mono">filter</span> (threshold comparison) &rarr; <span class="font-mono">tap</span> (dispatch <span class="font-mono">RuleAlertDispatched</span>). This keeps rule logic declarative, sandboxed, and hot-swappable.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tag tag-be">Concurrency</span> Q11: What happens when a user deploys a modified version of an existing workflow?</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">WorkflowExecutionRegistry.registerWorkflow()</span> checks if <span class="font-mono">workflowId</span> is already active; if so, it calls <span class="font-mono">unregisterWorkflow()</span> to invoke <span class="font-mono">subscription.unsubscribe()</span> and clean up old RxJS observers before registering the newly compiled pipeline.</p>
+    </div>
+
+    <!-- PART B: MY CORE PART QUESTIONS -->
+    <h2 class="mypart-hdr">Part B: All Questions Related to My Core Part (Dashboard, WS Client &amp; Alerts)</h2>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-fe">My Role</span> Q12: What exactly was your assigned part, and how does it fit into the project?</h4>
+      <p><strong>Answer:</strong> My core module is <strong>Member 4: Real-Time Dashboard &amp; Alert Integration</strong> (visualizing machine telemetry in React + Recharts, managing WebSocket streaming on the client, and triggering real-time audio/notification alerts). As a solo developer, I also wrote the Node/Express backend and DAG canvas so everything connects end-to-end.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-fe">Chart Choice</span> Q13: Why did you choose Recharts over Chart.js (ADR-001)?</h4>
+      <p><strong>Answer:</strong> Per <span class="font-mono">docs/ADR-001-chart-library-selection.md</span>, Recharts uses declarative React JSX components with vector SVG rendering (no blurriness on 4K SCADA displays vs HTML5 Canvas), native threshold <span class="font-mono">&lt;ReferenceLine&gt;</span> tags, interactive <span class="font-mono">&lt;Brush&gt;</span> zoom scrubbing, and <span class="font-mono">syncId</span> crosshair locking across charts.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-fe">Visualizations</span> Q14: What charts and diagnostic views did you build on the dashboard?</h4>
+      <p><strong>Answer:</strong> (1) 4 Live Metric Cards with inline SVG Sparklines; (2) Main <span class="font-mono">TelemetryTrendsChart</span> (<span class="font-mono">AreaChart</span> + 5-pt SMA overlay + timeframe slicing <span class="font-mono">1m/5m/15m/1h/Live</span> + <span class="font-mono">&lt;Brush&gt;</span> zoom); (3) <span class="font-mono">DualMetricsComparisonChart</span> syncing Temp vs Vibration with <span class="font-mono">syncId</span>; (4) <span class="font-mono">FleetComparativeOverlayChart</span> plotting all 4 machines + spread &Delta;; (5) 5-axis normalized <span class="font-mono">EquipmentHealthRadar</span>; (6) 4-zone <span class="font-mono">MetricDistributionHistogram</span>; and (7) <span class="font-mono">StaticBaselineInspector</span> (&Delta; vs ISO 10816 curves).</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-ws">Client Stream</span> Q15: Explain what happens step-by-step when a WebSocket frame arrives in the browser.</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">NexusWsClient</span> parses the incoming JSON event, increments frame/byte counters, and triggers <span class="font-mono">telemetry:data</span> listeners in <span class="font-mono">useWebSocketTelemetry.ts</span>. That invokes <span class="font-mono">handleTelemetryFromWebSocket</span> in <span class="font-mono">App.tsx</span>, which appends the frame into the machine's 30-sample FIFO window (<span class="font-mono">slice(-29)</span>) and updates machine status cards (<span class="font-mono">operational</span>/<span class="font-mono">warning</span>/<span class="font-mono">critical</span>) dynamically.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-fe">Stability</span> Q16: How did you prevent interval thrashing and WebSocket reconnect loops in React?</h4>
+      <p><strong>Answer:</strong> Originally, passing <span class="font-mono">thresholdOverrides</span> or <span class="font-mono">telemetryStore</span> into hook dependencies caused sockets/intervals to reset on updates. Using <span class="font-mono">useRef</span> (<span class="font-mono">thresholdOverridesRef</span>, <span class="font-mono">feedModeRef</span>, <span class="font-mono">isStreamingRef</span>) inside callbacks keeps the WebSocket subscription and fallback timer steady while always reading fresh thresholds.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-ws">Offline &amp; Modes</span> Q17: How do Live WebSocket mode, Offline Fallback, and Static Baseline mode work together?</h4>
+      <p><strong>Answer:</strong> When <span class="font-mono">networkStats.status === 'connected'</span> and <span class="font-mono">feedMode === 'live_websocket'</span>, the local fallback <span class="font-mono">setInterval</span> automatically stays paused so there are zero duplicate ticks. If the backend goes offline, the fallback mean-reverting loop takes over seamlessly while <span class="font-mono">NexusWsClient</span> attempts exponential backoff (<span class="font-mono">1s&ndash;10s</span>). Switching to <span class="font-mono">static_baseline</span> freezes live mutations for calibration comparison.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-fe">Web Audio</span> Q18: How does your alarm system generate sound, and how did you fix the silent-button bug?</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">audioAlert.ts</span> uses the browser's <strong>Web Audio API</strong> to synthesize a two-tone industrial sawtooth siren (<strong>880Hz &rarr; 1174.66Hz</strong>) shaped by <span class="font-mono">GainNode</span> envelopes &mdash; zero MP3 files required. Because browsers suspend <span class="font-mono">AudioContext</span> until a user gesture, my fix awaits <span class="font-mono">audioCtx.resume()</span> inside <span class="font-mono">getOrCreateContext()</span> and exposes <span class="font-mono">testAlarm()</span> to unmute and force test playback.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-fe">Alerts &amp; Export</span> Q19: How do live threshold limits, CSV export, and alert acknowledgments work?</h4>
+      <p><strong>Answer:</strong> Operators can slide Warning/Critical bounds per sensor in <span class="font-mono">ThresholdConfigModal</span> (synced on open, enforcing <span class="font-mono">critical &ge; warning</span>), immediately shifting Recharts <span class="font-mono">&lt;ReferenceLine&gt;</span> markers. Incoming <span class="font-mono">rule:alert</span> notifications update toast alerts, live badge counts in <span class="font-mono">Navbar</span>/<span class="font-mono">Sidebar</span>, and <span class="font-mono">AlertRulesManager</span> severity filters. CSV Export serializes the current 30-sample telemetry buffer and cleans up with <span class="font-mono">URL.revokeObjectURL()</span>.</p>
+    </div>
+
+    <div class="qna-box mypart">
+      <h4><span class="tag tag-qa">Verification</span> Q20: What proof/tests can you show the reviewer that everything works cleanly?</h4>
+      <p><strong>Answer:</strong> Run 4 automated verification suites (<strong>42/42 passing assertions</strong>): <span class="font-mono">client</span> telemetry suite (<strong>12/12</strong>), <span class="font-mono">server</span> DAG validator suite (<strong>10/10</strong>), reactive RxJS stream suite (<strong>10/10</strong>), Master Audit (<strong>10/10 = 100%</strong>), plus the ingestion benchmark (<strong>285,255 writes/sec</strong>), zero-error TypeScript builds, and live HTTP REST probes.</p>
+    </div>
+
+    <!-- Quick Reference Commands -->
+    <h2>Quick Commands Cheat Sheet During Live Review</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">Command</th>
+          <th style="width: 44%;">What It Demonstrates to Reviewer</th>
+          <th style="width: 22%;">Verified Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="font-mono">npm --prefix server run audit:midproject</td>
+          <td>Master backend audit (5k target, WS schemas, Kahn DAG, RxJS rules)</td>
+          <td><strong>10/10 Passed (100%)</strong></td>
+        </tr>
+        <tr>
+          <td class="font-mono">npm --prefix server run benchmark:ingestion</td>
+          <td>10,000-sample batched ingestion throughput &amp; memory delta</td>
+          <td><strong>285,255 writes/sec</strong></td>
+        </tr>
+        <tr>
+          <td class="font-mono">npm --prefix client run test:telemetry</td>
+          <td>Client SMA(5), FIFO buffer N=30, CSV formatting, fleet spread &Delta;</td>
+          <td><strong>12/12 Passed</strong></td>
+        </tr>
+        <tr>
+          <td class="font-mono">npm --prefix server start</td>
+          <td>Starts live HTTP REST API (port 4000) &amp; WebSocket hub (<span class="font-mono">/ws/telemetry</span>)</td>
+          <td><strong>1Hz Live Broadcast</strong></td>
+        </tr>
+        <tr>
+          <td class="font-mono">npm --prefix client run dev</td>
+          <td>Launches live SCADA UI &amp; Visual Canvas at <span class="font-mono">http://localhost:5173</span></td>
+          <td><strong>0 Console/Build Errors</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 8.2px; color: #64748b;">
+      <span>NexusFlow &bull; Backend &amp; Core Dashboard/Alert Viva Q&amp;A</span>
+      <span>github.com/prakharshukla2006/NexusFlow-Visual-IoT-Telemetry-Rule-Engine</span>
+      <span>Prakhar Shukla</span>
+    </div>
+  </div>
+</body>
+</html>

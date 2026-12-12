@@ -4,6 +4,7 @@
  */
 
 import { WsConnectionStatus, WsNetworkStats } from '../types/telemetry';
+import { WS_URL } from '../config/apiConfig';
 
 export type WsEventHandler<T = any> = (payload: T) => void;
 
@@ -23,7 +24,7 @@ export class NexusWsClient {
   private activeSubscriptions: Set<string> = new Set();
   private clientId?: string;
 
-  constructor(url = 'ws://localhost:4000/ws/telemetry') {
+  constructor(url = WS_URL) {
     this.url = url;
   }
 

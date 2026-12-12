@@ -104,6 +104,7 @@ router.post('/workflows/:id/deploy', (req: Request, res: Response) => {
     status: 'success',
     message: `Workflow "${wf.name}" compiled and deployed into active RxJS stream pipeline`,
     workflowId: wf.workflowId,
+    branchCount: deployResult.branchCount ?? 1,
   });
 });
 

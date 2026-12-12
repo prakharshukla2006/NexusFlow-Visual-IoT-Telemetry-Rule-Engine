@@ -11,6 +11,7 @@
     "benchmark:ingestion": "node scripts/ingestion-benchmark.js",
     "test:workflow": "node scripts/validate-workflow-graph.js",
     "test:stream": "node scripts/test-stream-engine.js",
+    "test:week3": "node scripts/test-week3-live-rules.js",
     "audit:midproject": "node scripts/mid-project-audit.js"
   },
   "dependencies": {

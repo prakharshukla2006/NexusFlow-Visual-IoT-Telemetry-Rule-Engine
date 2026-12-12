@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusFlow — Technology Viva Q&A & Key Learnings Guide (Prakhar Shukla)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 11mm 13mm 12mm 13mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      background-color: #ffffff;
+      line-height: 1.42;
+      font-size: 9.8px;
+    }
+
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #090d16 0%, #162238 100%);
+      color: #ffffff;
+      padding: 13px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-card h1 {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+
+    .header-card h1 span {
+      color: #38bdf8;
+    }
+
+    .header-card p {
+      font-size: 9.8px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2.5px 8px;
+      border-radius: 4px;
+      font-size: 8.5px;
+      font-weight: 700;
+      font-family: 'Consolas', 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-cyan { background: #0284c7; color: #ffffff; }
+    .badge-emerald { background: #059669; color: #ffffff; }
+    .badge-purple { background: #7c3aed; color: #ffffff; }
+
+    h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 2.5px;
+      margin-top: 9px;
+      margin-bottom: 6px;
+    }
+
+    .tech-section-tag {
+      display: inline-block;
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Consolas', monospace;
+      font-size: 8.3px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      margin-right: 5px;
+    }
+
+    .qna-box {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #0284c7;
+      border-radius: 0 5px 5px 0;
+      padding: 6px 9px;
+      margin-bottom: 4.5px;
+      page-break-inside: avoid;
+    }
+
+    .qna-box h4 {
+      font-size: 9.8px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .qna-box p {
+      color: #334155;
+      font-size: 9.4px;
+      line-height: 1.38;
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 5px;
+    }
+
+    .learn-card {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 0 6px 6px 0;
+      padding: 7px 9px;
+      page-break-inside: avoid;
+    }
+
+    .learn-card h4 {
+      font-size: 10px;
+      font-weight: 700;
+      color: #065f46;
+      margin-bottom: 3px;
+    }
+
+    .learn-card p, .learn-card li {
+      font-size: 9.2px;
+      color: #1e293b;
+      line-height: 1.38;
+    }
+
+    .learn-card ul {
+      margin-left: 14px;
+    }
+
+    .learn-card li {
+      margin-bottom: 2px;
+    }
+
+    .summary-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 0 6px 6px 0;
+      padding: 8px 11px;
+      margin-top: 7px;
+      page-break-inside: avoid;
+    }
+
+    .summary-box h3 {
+      font-size: 10.2px;
+      color: #1e40af;
+      margin-bottom: 3px;
+    }
+
+    .summary-box p {
+      font-size: 9.5px;
+      color: #0f172a;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    .font-mono {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.5px;
+      background: #e2e8f0;
+      padding: 0.5px 3px;
+      border-radius: 2px;
+      color: #0f172a;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    @media print {
+      body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <div>
+        <h1>NEXUS<span>FLOW</span> &bull; Tech Stack Viva Q&amp;A &amp; Key Learnings</h1>
+        <p>Technology-Specific Evaluator Questions with Answers + What I Learned Building This Project</p>
+        <p style="color: #94a3b8; margin-top: 2px;">
+          Student: <strong style="color: #ffffff;">Prakhar Shukla</strong> &bull; Stack: React 18, TypeScript, Recharts, Vite, Tailwind, Node/Express, WebSockets, Web Audio, RxJS/DAG
+        </p>
+      </div>
+      <div class="meta-badges">
+        <span class="badge badge-cyan">12 Tech Q&amp;A Pairs</span>
+        <span class="badge badge-emerald">6 Core Engineering Learnings</span>
+        <span class="badge badge-purple">Review Ready</span>
+      </div>
+    </div>
+
+    <!-- PART 1: TECH QUESTIONS -->
+    <h2>Part 1: Technology Viva Questions &amp; Answers (Frontend, Visualization &amp; Browser APIs)</h2>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">React 18</span> Q1: How did you manage high-frequency 1Hz state updates without hurting React performance?</h4>
+      <p><strong>Answer:</strong> In <span class="font-mono">App.tsx</span>, I bounded every machine's telemetry array to a fixed <strong>30-sample sliding window</strong> (<span class="font-mono">[...list.slice(-29), point]</span>) so render work stays constant O(1). I also used <span class="font-mono">useMemo</span> for heavy transformations (like merging fleet traces and histogram distributions) and <span class="font-mono">useCallback</span> so child components aren't re-created needlessly.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">React Hooks</span> Q2: Why did you use <span class="font-mono">useRef</span> inside WebSocket and timer effects?</h4>
+      <p><strong>Answer:</strong> Passing reactive state like <span class="font-mono">thresholdOverrides</span> or <span class="font-mono">telemetryStore</span> directly into <span class="font-mono">useEffect</span> dependencies forces React to tear down <span class="font-mono">setInterval</span> timers or unsubscribe/resubscribe WebSockets on every change. Reading current values via <span class="font-mono">useRef</span> keeps live subscriptions stable with zero stale-closure bugs.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">TypeScript 5.4</span> Q3: What practical benefit did TypeScript give you in this IoT project?</h4>
+      <p><strong>Answer:</strong> Industrial telemetry has strict schemas across client and server (<span class="font-mono">TelemetryDataPoint</span>, <span class="font-mono">MetricType</span>, <span class="font-mono">WsTelemetryFramePayload</span>). TypeScript caught mismatched metric keys, missing numeric vs string conversions, and event payload bugs at compile time (<span class="font-mono">tsc --noEmit</span>) before runtime crashes could reach the SCADA screen.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Recharts 2.12</span> Q4: Why did you choose Recharts over Chart.js, and how did you prevent chart stutter?</h4>
+      <p><strong>Answer:</strong> Documented in <span class="font-mono">ADR-001</span>: Recharts renders vector SVGs that stay razor-sharp on high-DPI control room monitors, composes cleanly inside React JSX, and natively supports <span class="font-mono">&lt;ReferenceLine&gt;</span> thresholds, <span class="font-mono">&lt;Brush&gt;</span> zoom, and <span class="font-mono">syncId</span> crosshair locking. To eliminate 1Hz streaming stutter, I set <span class="font-mono">isAnimationActive={false}</span> on live chart series.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Vite 5.2 + Tailwind</span> Q5: Why Vite for bundling and Tailwind CSS for styling? What does <span class="font-mono">manualChunks</span> do?</h4>
+      <p><strong>Answer:</strong> Vite serves native ES modules in development for sub-second HMR and bundles with Rollup for production. Configuring <span class="font-mono">manualChunks</span> in <span class="font-mono">vite.config.ts</span> splits large libraries (<span class="font-mono">recharts</span>, <span class="font-mono">react</span>, <span class="font-mono">lucide-react</span>) into cacheable vendor bundles. Tailwind CSS let me define an industrial dark palette (<span class="font-mono">industrial-950</span> through <span class="font-mono">500</span>) cleanly without CSS bloat.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Web Audio API</span> Q6: How does the alarm sound work without audio files, and how did you solve silent-button bugs?</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">audioAlert.ts</span> creates programmatic <span class="font-mono">OscillatorNode</span> sawtooth waveforms (880Hz &rarr; 1175Hz) shaped by a <span class="font-mono">GainNode</span> using the browser's Web Audio API. Modern browsers suspend audio contexts until a gesture, so clicking the test button awaits <span class="font-mono">audioCtx.resume()</span> before starting the oscillators.</p>
+    </div>
+
+    <h2>Part 1 (Continued): Backend, WebSockets &amp; Rule Engine Questions</h2>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">WebSockets (ws)</span> Q7: Why use WebSockets (<span class="font-mono">/ws/telemetry</span>) instead of REST HTTP polling?</h4>
+      <p><strong>Answer:</strong> HTTP polling opens repeated requests carrying ~800-byte headers every second, wasting CPU and bandwidth. RFC 6455 WebSockets open one persistent TCP tunnel with tiny 2&ndash;10 byte frames, letting the server push 1Hz frames and alert events with &lt;15ms round-trip latency.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Socket Resilience</span> Q8: What happens if the WebSocket server restarts or network drops?</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">NexusWsClient</span> runs a 5-second <span class="font-mono">client:ping</span>/<span class="font-mono">server:pong</span> heartbeat to detect dead links and reconnects with exponential backoff (<span class="font-mono">min(1000 * 1.5^attempts, 10000)</span> ms). Meanwhile, <span class="font-mono">App.tsx</span> automatically switches to a mean-reverting local simulation fallback so operators never lose visibility.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Node.js + Express</span> Q9: Why Node.js/Express for ingestion, and how did it hit 285,255 writes/sec?</h4>
+      <p><strong>Answer:</strong> Node.js uses an asynchronous, single-threaded event loop ideal for high-concurrency I/O without thread-locking overhead. In the ingestion benchmark (<span class="font-mono">ingestion-benchmark.js</span>), chunking 10,000 frames into 500-sample batches and writing into bounded O(1) memory structures achieved <strong>285,255 writes/sec</strong> with only +0.32 MB heap growth.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Graph DAG + Kahn</span> Q10: How does React Flow JSON validation prevent invalid pipelines?</h4>
+      <p><strong>Answer:</strong> <span class="font-mono">workflowValidator.ts</span> checks parameter bounds, enforces directional ports (no outgoing edges from <span class="font-mono">actionAlert</span>, no incoming edges to <span class="font-mono">dataSource</span>), and runs <strong>Kahn's Topological Sort</strong> in O(V+E) time to reject feedback cycles before execution.</p>
+    </div>
+
+    <div class="page-break"></div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">RxJS Primitives</span> Q11: How do RxJS operators process sensor data in <span class="font-mono">reactiveStreamEngine.ts</span>?</h4>
+      <p><strong>Answer:</strong> Sensor readings push into a <span class="font-mono">Subject</span> stream piped through <span class="font-mono">filter</span> (match machine/metric) &rarr; <span class="font-mono">map</span> (extract reading) &rarr; <span class="font-mono">bufferCount(N, 1)</span> (sliding window) &rarr; <span class="font-mono">map</span> (compute SMA) &rarr; <span class="font-mono">filter</span> (check threshold) &rarr; <span class="font-mono">tap</span> (dispatch alert). Visual workflows compile safely into this pipeline without dynamic <span class="font-mono">eval()</span>.</p>
+    </div>
+
+    <div class="qna-box">
+      <h4><span class="tech-section-tag">Test &amp; Quality</span> Q12: How did you test and verify all these technologies together?</h4>
+      <p><strong>Answer:</strong> I wrote 4 automated scripts totaling <strong>42 passing assertions</strong> (<span class="font-mono">validate-telemetry.js</span> 12/12, <span class="font-mono">validate-workflow-graph.js</span> 10/10, <span class="font-mono">test-stream-engine.js</span> 10/10, <span class="font-mono">mid-project-audit.js</span> 10/10), verified strict TypeScript builds (<span class="font-mono">tsc</span> + Vite), and tested live HTTP endpoints (<span class="font-mono">/health</span>, <span class="font-mono">/ingest</span>, <span class="font-mono">/workflows/validate</span>).</p>
+    </div>
+
+    <!-- PART 2: WHAT DID I LEARN TILL NOW -->
+    <h2>Part 2: What Did I Learn Till Now? (Technical Growth Across Week 1 &amp; Week 2)</h2>
+
+    <div class="learn-grid">
+      <div class="learn-card">
+        <h4>1. Real-Time Chart Optimization (SVG vs Canvas)</h4>
+        <ul>
+          <li>Learned how to benchmark charting libraries and document architectural trade-offs formally (<span class="font-mono">ADR-001</span>).</li>
+          <li>Discovered that disabling entrance animations (<span class="font-mono">isAnimationActive={false}</span>) and capping FIFO arrays at 30 points prevents frame drops during continuous 1Hz streaming.</li>
+          <li>Learned Recharts advanced synchronization (<span class="font-mono">syncId</span>) and timeline <span class="font-mono">&lt;Brush&gt;</span> windowing.</li>
+        </ul>
+      </div>
+
+      <div class="learn-card">
+        <h4>2. React State Architecture &amp; Avoiding Hook Bugs</h4>
+        <ul>
+          <li>Learned why putting mutating arrays in <span class="font-mono">useEffect</span> dependencies causes interval thrashing, and how <span class="font-mono">useRef</span> + functional state setters stabilize real-time streams.</li>
+          <li>Learned to sync derived modal states (<span class="font-mono">ThresholdConfigModal</span>) on open so user edits never carry stale metrics.</li>
+          <li>Implemented clean client-side memory management (revoking <span class="font-mono">URL.createObjectURL</span> blobs).</li>
+        </ul>
+      </div>
+
+      <div class="learn-card">
+        <h4>3. Full-Duplex WebSockets &amp; Offline Resilience</h4>
+        <ul>
+          <li>Mastered RFC 6455 <span class="font-mono">ws</span> lifecycle management: welcome handshakes, channel subscriptions, and Ping/Pong RTT measurement.</li>
+          <li>Learned <strong>exponential backoff</strong> recovery and <strong>dual-feed arbitration</strong> so the UI degrades gracefully to local simulation or Static Baseline mode when offline.</li>
+        </ul>
+      </div>
+
+      <div class="learn-card">
+        <h4>4. Graph Theory &amp; Reactive Stream Compilers</h4>
+        <ul>
+          <li>Applied <strong>Kahn's Topological Sort (O(V+E))</strong> in real production code to guarantee DAG compliance and execution order.</li>
+          <li>Learned how declarative JSON configs + reactive stream operators (<span class="font-mono">Observable</span>, <span class="font-mono">bufferCount</span>) replace unsafe <span class="font-mono">eval()</span> scripts cleanly.</li>
+        </ul>
+      </div>
+
+      <div class="learn-card">
+        <h4>5. Browser Security, Autoplay &amp; Programmatic Audio</h4>
+        <ul>
+          <li>Learned how Chromium autoplay policies suspend <span class="font-mono">AudioContext</span> until explicit user gestures, and how to synthesize multi-tone alarms cleanly with Web Audio oscillators.</li>
+        </ul>
+      </div>
+
+      <div class="learn-card">
+        <h4>6. Performance Benchmarking &amp; End-to-End QA</h4>
+        <ul>
+          <li>Learned how batch chunking and bounded buffers achieve <strong>285,255 writes/sec</strong> with near-zero heap delta (+0.32 MB).</li>
+          <li>Built automated unit, stream, and integration smoke tests (<strong>42/42 passing</strong>) instead of relying solely on manual UI clicks.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Spoken Summary for "What Did You Learn?" -->
+    <div class="summary-box">
+      <h3>30-Second Spoken Summary: "What Did You Learn Till Now?"</h3>
+      <p>
+        "Till now, building NexusFlow taught me how to architect a true real-time full-stack system rather than just static CRUD screens. On the frontend, I learned how to keep Recharts smooth at 1Hz using fixed-size sliding FIFO buffers, useRef-stabilized hooks, and native SVG synchronization, plus synthesizing zero-dependency alarms via the Web Audio API while handling browser autoplay rules. On the backend and integration side, I learned RFC 6455 WebSocket protocol design with heartbeat latency checks and exponential backoff, high-throughput batch ingestion benchmarking, and applying Graph Theory—specifically Kahn's Topological Sort and RxJS stream operators—to safely turn visual diagrams into live, cycle-free rule pipelines."
+      </p>
+    </div>
+
+    <div style="margin-top: 10px; padding-top: 5px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 8.5px; color: #64748b;">
+      <span>NexusFlow &bull; Technology Viva Q&amp;A &amp; Learnings Guide</span>
+      <span>github.com/prakharshukla2006/NexusFlow-Visual-IoT-Telemetry-Rule-Engine</span>
+      <span>Prakhar Shukla</span>
+    </div>
+  </div>
+</body>
+</html>

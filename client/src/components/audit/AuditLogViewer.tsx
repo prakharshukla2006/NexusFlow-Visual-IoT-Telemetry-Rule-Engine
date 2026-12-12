@@ -12,7 +12,7 @@ import {
   Layers,
 } from 'lucide-react';
 
-interface AuditLogEntry {
+export interface AuditLogEntry {
   id: string;
   timestamp: string;
   level: 'INFO' | 'WARN' | 'CRIT' | 'DAG';
@@ -21,7 +21,7 @@ interface AuditLogEntry {
   metadata?: string;
 }
 
-const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
+export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   {
     id: 'LOG-101',
     timestamp: '20:45:12.802',
@@ -72,8 +72,13 @@ const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   },
 ];
 
-export const AuditLogViewer: React.FC = () => {
-  const [logs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
+interface AuditLogViewerProps {
+  logs?: AuditLogEntry[];
+}
+
+export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
+  logs = INITIAL_AUDIT_LOGS,
+}) => {
   const [filterLevel, setFilterLevel] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
 

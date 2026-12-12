@@ -9,6 +9,7 @@ import {
   CartesianGrid,
   Tooltip,
   ReferenceLine,
+  ReferenceDot,
 } from 'recharts';
 import { TelemetryDataPoint, SensorThresholds } from '../../types/telemetry';
 import { METRIC_DEFINITIONS } from '../../data/mockTelemetry';
@@ -19,6 +20,7 @@ interface DualMetricsComparisonChartProps {
   machineId: string;
   tempThresholds?: SensorThresholds;
   vibThresholds?: SensorThresholds;
+  highlightAnomalies?: boolean;
 }
 
 const CustomSyncTooltip = ({ active, payload, label }: any) => {
@@ -50,6 +52,7 @@ export const DualMetricsComparisonChart: React.FC<DualMetricsComparisonChartProp
   machineId,
   tempThresholds,
   vibThresholds,
+  highlightAnomalies = true,
 }) => {
   const tempDef = METRIC_DEFINITIONS.temperature;
   const vibDef = METRIC_DEFINITIONS.vibration;
@@ -107,6 +110,20 @@ export const DualMetricsComparisonChart: React.FC<DualMetricsComparisonChartProp
                 <YAxis stroke="#475569" fontSize={10} fontFamily="monospace" domain={['auto', 'auto']} tickLine={false} unit="°C" />
                 <Tooltip content={<CustomSyncTooltip />} />
                 <ReferenceLine y={tempCrit} stroke="#f43f5e" strokeDasharray="3 3" />
+                {highlightAnomalies &&
+                  data
+                    .filter((pt) => pt.temperature >= tempCrit)
+                    .map((pt, idx) => (
+                      <ReferenceDot
+                        key={`t-anom-${idx}`}
+                        x={pt.timeFormatted}
+                        y={pt.temperature}
+                        r={4.5}
+                        fill="#f43f5e"
+                        stroke="#090d16"
+                        strokeWidth={1.5}
+                      />
+                    ))}
                 <Area
                   type="monotone"
                   dataKey="temperature"
@@ -163,6 +180,20 @@ export const DualMetricsComparisonChart: React.FC<DualMetricsComparisonChartProp
                 <YAxis stroke="#475569" fontSize={10} fontFamily="monospace" domain={['auto', 'auto']} tickLine={false} unit="mm/s" />
                 <Tooltip content={<CustomSyncTooltip />} />
                 <ReferenceLine y={vibCrit} stroke="#f43f5e" strokeDasharray="3 3" />
+                {highlightAnomalies &&
+                  data
+                    .filter((pt) => pt.vibration >= vibCrit)
+                    .map((pt, idx) => (
+                      <ReferenceDot
+                        key={`v-anom-${idx}`}
+                        x={pt.timeFormatted}
+                        y={pt.vibration}
+                        r={4.5}
+                        fill="#f59e0b"
+                        stroke="#090d16"
+                        strokeWidth={1.5}
+                      />
+                    ))}
                 <Area
                   type="monotone"
                   dataKey="vibration"

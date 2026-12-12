@@ -9,6 +9,7 @@ import {
   CartesianGrid,
   Tooltip,
   ReferenceLine,
+  ReferenceDot,
   Brush,
 } from 'recharts';
 import {
@@ -30,6 +31,7 @@ interface TelemetryTrendsChartProps {
   onOpenThresholdConfig?: () => void;
   onExportCsv?: () => void;
   feedMode?: 'live_websocket' | 'static_baseline';
+  highlightAnomalies?: boolean;
 }
 
 // Custom Tooltip for Industrial Telemetry
@@ -67,6 +69,7 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
   onOpenThresholdConfig,
   onExportCsv,
   feedMode = 'live_websocket',
+  highlightAnomalies = true,
 }) => {
   const [timeframe, setTimeframe] = useState<ChartTimeframe>('5m');
   const [showMovingAverage, setShowMovingAverage] = useState<boolean>(true);
@@ -95,6 +98,23 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
   // Thresholds for the selected metric (custom or default)
   const warningThreshold = overrideThresholds?.warning ?? activeDefinition.thresholds.warning;
   const criticalThreshold = overrideThresholds?.critical ?? activeDefinition.thresholds.critical;
+
+  const anomalyPoints = React.useMemo(() => {
+    if (!highlightAnomalies) return [];
+    return visibleData
+      .map((pt) => {
+        const val = pt[selectedMetric] as number;
+        if (typeof val !== 'number') return null;
+        if (val >= criticalThreshold) {
+          return { x: pt.timeFormatted, y: val, level: 'critical' as const };
+        }
+        if (val >= warningThreshold) {
+          return { x: pt.timeFormatted, y: val, level: 'warning' as const };
+        }
+        return null;
+      })
+      .filter((x): x is { x: string; y: number; level: 'critical' | 'warning' } => x !== null);
+  }, [highlightAnomalies, visibleData, selectedMetric, criticalThreshold, warningThreshold]);
 
   const timeframes: { id: ChartTimeframe; label: string }[] = [
     { id: '1m', label: '1 Min' },
@@ -339,6 +359,20 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
                 isAnimationActive={false}
               />
             )}
+            {/* Rule Trigger & Excursion Markers */}
+            {highlightAnomalies &&
+              anomalyPoints.map((pt, idx) => (
+                <ReferenceDot
+                  key={`${pt.x}-${idx}`}
+                  x={pt.x}
+                  y={pt.y}
+                  r={pt.level === 'critical' ? 5 : 4}
+                  fill={pt.level === 'critical' ? '#f43f5e' : '#f59e0b'}
+                  stroke="#090d16"
+                  strokeWidth={1.5}
+                />
+              ))}
+
             {/* Interactive Timeline Brush Scrubber (Recharts) */}
             {showBrush && (
               <Brush
@@ -368,7 +402,7 @@ export const TelemetryTrendsChart: React.FC<TelemetryTrendsChartProps> = ({
           )}
         </div>
         <div className="text-slate-400 mt-2 sm:mt-0">
-          Evaluated via Visual Rule Engine • Influx Buffer: {visibleData.length}/{data.length} Samples
+          Rule Triggers Marked: <strong className={anomalyPoints.length > 0 ? 'text-rose-400' : 'text-emerald-400'}>{anomalyPoints.length}</strong> • Buffer: {visibleData.length}/{data.length} Samples
         </div>
       </div>
     </div>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusFlow — Logic, Architecture & Tech Stack Viva Answer Guide (Prakhar Shukla)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 11mm 13mm 12mm 13mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      background-color: #ffffff;
+      line-height: 1.44;
+      font-size: 10.2px;
+    }
+
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #090d16 0%, #162238 100%);
+      color: #ffffff;
+      padding: 13px 18px;
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-card h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+
+    .header-card h1 span {
+      color: #38bdf8;
+    }
+
+    .header-card p {
+      font-size: 10px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2.5px 8px;
+      border-radius: 4px;
+      font-size: 8.8px;
+      font-weight: 700;
+      font-family: 'Consolas', 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-cyan { background: #0284c7; color: #ffffff; }
+    .badge-emerald { background: #059669; color: #ffffff; }
+    .badge-amber { background: #d97706; color: #ffffff; }
+
+    h2 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 3px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    p, li {
+      color: #334155;
+      font-size: 9.8px;
+      line-height: 1.42;
+    }
+
+    ul, ol {
+      margin-left: 16px;
+      margin-bottom: 4px;
+    }
+
+    li {
+      margin-bottom: 2px;
+    }
+
+    .answer-hero {
+      background: #eff6ff;
+      border-left: 4px solid #0284c7;
+      border-top: 1px solid #bfdbfe;
+      border-right: 1px solid #bfdbfe;
+      border-bottom: 1px solid #bfdbfe;
+      border-radius: 0 6px 6px 0;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+
+    .answer-hero h3 {
+      font-size: 10.8px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 3px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      page-break-inside: avoid;
+    }
+
+    .card h3 {
+      font-size: 10.3px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 2px;
+      margin-bottom: 4px;
+    }
+
+    .logic-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3.5px solid #059669;
+      border-radius: 0 6px 6px 0;
+      padding: 6px 9px;
+      margin-bottom: 5px;
+      page-break-inside: avoid;
+    }
+
+    .logic-card h4 {
+      font-size: 10px;
+      font-weight: 700;
+      color: #065f46;
+      margin-bottom: 2px;
+    }
+
+    .qna-box {
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0 6px 6px 0;
+      padding: 6.5px 10px;
+      margin-bottom: 5px;
+      page-break-inside: avoid;
+    }
+
+    .qna-box h4 {
+      font-size: 10.2px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 2px;
+    }
+
+    .qna-box p {
+      color: #1e293b;
+      font-size: 9.7px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 5px 0;
+      font-size: 9.1px;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 8.3px;
+      letter-spacing: 0.4px;
+      padding: 4.5px 7px;
+      text-align: left;
+      border: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 4px 7px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .font-mono {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.6px;
+      background: #e2e8f0;
+      padding: 0.5px 3px;
+      border-radius: 2px;
+      color: #0f172a;
+    }
+
+    pre {
+      background: #090d16;
+      color: #38bdf8;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 7.9px;
+      line-height: 1.35;
+      margin: 5px 0;
+      page-break-inside: avoid;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    @media print {
+      body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <div>
+        <h1>NEXUS<span>FLOW</span> &bull; Viva Answer Sheet: Role, Logic, Flow &amp; Tech Stack</h1>
+        <p>What I Built, Frontend vs. Backend Breakdown, Algorithms Used &amp; How It Works</p>
+        <p style="color: #94a3b8; margin-top: 2px;">
+          Student: <strong style="color: #ffffff;">Prakhar Shukla</strong> &bull; Project: Visual IoT Telemetry &amp; Rule Engine
+        </p>
+      </div>
+      <div class="meta-badges">
+        <span class="badge badge-cyan">Role: Full-Stack (Real-Time UI + WS/Alerts)</span>
+        <span class="badge badge-emerald">42/42 Automated Checks Passed</span>
+        <span class="badge badge-amber">Ready-to-Speak Answers</span>
+      </div>
+    </div>
+
+    <!-- Section 1: Is it Backend, Frontend, or Both? -->
+    <h2>1. Direct Answer: "What Did You Make? Is It Backend or Something Else?"</h2>
+    <div class="answer-hero">
+      <h3>Spoken Answer (Say This Directly to the Reviewer):</h3>
+      <p style="color: #0f172a; font-size: 10px;">
+        <strong>"My work is a Full-Stack Real-Time Integration &mdash; primarily Frontend SCADA Visualization + Real-Time WebSocket Client &amp; Alerting, paired with the Node.js WebSocket/Ingestion Backend."</strong><br><br>
+        Specifically, my core domain is <strong>Real-Time Dashboard, Telemetry Streaming &amp; Alert Integration</strong> (frontend UI in React + TypeScript + Recharts, browser WebSocket client, and Web Audio alarm synthesizer). Because I am building the project solo, I also engineered the supporting <strong>Backend Services</strong> in Node.js + Express (<span class="font-mono">/ws/telemetry</span> WebSocket hub, REST ingestion API, Kahn's DAG graph validator, and RxJS reactive stream engine) so the whole system works end-to-end live."
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Frontend Part I Made (Client &mdash; <span class="font-mono">client/src/</span>)</h3>
+        <ul>
+          <li><strong>SCADA Dashboard UI:</strong> Multi-machine monitoring (<span class="font-mono">T-101</span>, <span class="font-mono">C-204</span>, <span class="font-mono">H-302</span>, <span class="font-mono">G-501</span>) with 4 live cards, SVG sparklines, and status badges.</li>
+          <li><strong>Interactive Charts (Recharts):</strong> Trend AreaChart with timeline <span class="font-mono">&lt;Brush&gt;</span> zoom, timeframe slicing, Dual Synchronized view (<span class="font-mono">syncId</span>), Fleet Overlay, 5-axis Health Radar, Distribution Histogram, and Static Baseline Comparator.</li>
+          <li><strong>WebSocket Client &amp; Hook:</strong> <span class="font-mono">NexusWsClient</span> &amp; <span class="font-mono">useWebSocketTelemetry</span> for live 1Hz frame streaming, RTT latency, and auto-reconnection.</li>
+          <li><strong>Visual Rule Canvas &amp; Alarms:</strong> Drag-and-drop DAG workflow studio (<span class="font-mono">VisualWorkflowCanvas.tsx</span>), Dynamic Threshold Modal, CSV export, and Web Audio 880Hz siren alerts.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Backend Part I Made (Server &mdash; <span class="font-mono">server/src/</span>)</h3>
+        <ul>
+          <li><strong>RFC 6455 WebSocket Hub (<span class="font-mono">wsServer.ts</span>):</strong> Persistent full-duplex socket server on <span class="font-mono">ws://localhost:4000/ws/telemetry</span> with channel subscriptions and 30s heartbeat checks.</li>
+          <li><strong>REST Telemetry &amp; Static APIs (<span class="font-mono">telemetryRoutes.ts</span>):</strong> High-speed <span class="font-mono">POST /api/telemetry/ingest</span>, <span class="font-mono">GET /api/machines</span>, and <span class="font-mono">GET /api/telemetry/history/:machineId</span>.</li>
+          <li><strong>Telemetry Producer (<span class="font-mono">telemetrySimulator.ts</span>):</strong> Generates 1Hz physical sensor frames, 5-point moving averages, and threshold alerts.</li>
+          <li><strong>DAG Validator &amp; RxJS Engine (<span class="font-mono">workflowValidator.ts</span>, <span class="font-mono">reactiveStreamEngine.ts</span>):</strong> Validates React Flow JSON graphs via Kahn's algorithm and compiles them into reactive Observable pipelines.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 2: Which Type of Logic Did I Use? -->
+    <h2>2. Which Type of Logic &amp; Algorithms Did I Use? (Important for Viva!)</h2>
+
+    <div class="logic-card">
+      <h4>1. O(1) Sliding Window FIFO Ring Buffer Logic (Memory &amp; Performance)</h4>
+      <p>Instead of growing arrays infinitely, incoming sensor frames are capped in a fixed-size sliding buffer (<strong>30 points</strong> on frontend charts, <strong>50 points</strong> on server history): <span class="font-mono">[...list.slice(-29), newPoint]</span>. Adding/evicting keeps memory strictly bounded (proven +0.32 MB delta over 10,000 frames) and prevents UI lag.</p>
+    </div>
+
+    <div class="logic-card">
+      <h4>2. 5-Point Simple Moving Average (SMA) Noise-Filtering Logic</h4>
+      <p>Industrial sensors have electrical spikes and vibration jitter. Instead of alerting on 1 noisy reading, both the dashboard and RxJS engine compute a 5-sample rolling mean (<span class="font-mono">SMA = (x[t] + x[t-1] + ... + x[t-4]) / 5</span>), acting as a low-pass filter so alarms only fire on genuine sustained excursions.</p>
+    </div>
+
+    <div class="logic-card">
+      <h4>3. Dual-Threshold State Machine &amp; Operational Band Logic</h4>
+      <p>Each metric (Temperature, Vibration, Pressure, RPM, Power) uses 2 dynamic boundaries (<strong>Warning</strong> and <strong>Critical</strong>) editable at runtime via <span class="font-mono">ThresholdConfigModal</span>. Readings classify machines into <span class="font-mono">operational</span>, <span class="font-mono">warning</span>, or <span class="font-mono">critical</span>, while the Histogram groups points into 4 bands (Optimal Safe, High Nominal, Warning, Critical) summing to 100%.</p>
+    </div>
+
+    <div class="logic-card">
+      <h4>4. Mean-Reverting Bounded Random Walk Simulation Logic</h4>
+      <p>For realistic sensor behavior, telemetry updates use a restoring pull toward each machine's baseline anchor plus bounded random fluctuation (<span class="font-mono">delta = (anchor - current) * pullFactor + randomNoise</span>), clamped inside physical limits (e.g., 45&deg;C&ndash;115&deg;C) so live readings never drift off-scale.</p>
+    </div>
+
+    <div class="logic-card">
+      <h4>5. Exponential Backoff Reconnection &amp; Dual-Feed Arbitration Logic</h4>
+      <p>When the backend disconnects, <span class="font-mono">NexusWsClient</span> retries with exponential backoff (<span class="font-mono">min(1000 * 1.5^attempt, 10000)</span> ms) and 5s Ping/Pong RTT tracking. Meanwhile, <span class="font-mono">App.tsx</span> arbitrates streams cleanly: if WebSocket is connected, it renders live server pushes; if offline, it switches to the local simulator; if switched to <strong>Static Baseline</strong> mode, live writes pause for calibration.</p>
+    </div>
+
+    <div class="logic-card">
+      <h4>6. Kahn's Topological Sort (DAG Cycle Detection) &amp; Reactive RxJS Stream Logic</h4>
+      <p>Workflow graphs are validated in <strong>O(V + E)</strong> time by tracking vertex <em>in-degrees</em>. Starting from nodes with in-degree 0 (<span class="font-mono">DataSource</span>), nodes are dequeued sequentially; if visited nodes &lt; total nodes, a cycle exists and is rejected. Valid graphs compile into RxJS <span class="font-mono">Subject &rarr; filter &rarr; bufferCount(N) &rarr; map(SMA) &rarr; filter(limit) &rarr; tap(alert)</span> pipelines.</p>
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- Section 3: How Does It Work End-to-End? -->
+    <h2>3. How Does My System Work Step-by-Step?</h2>
+<pre>
+STEP 1 (Data Generation / Ingestion):
+  • Background 1Hz simulator OR external POST /api/telemetry/ingest submits sensor frame (Temp, Vib, Pressure, RPM, Power).
+
+STEP 2 (Rule Evaluation on Backend):
+  • Telemetry feeds into RxJS WorkflowExecutionRegistry (bufferCount(5) -> SMA -> Threshold Filter).
+  • Server broadcasts telemetry:data frames &amp; rule:alert notifications to subscribed clients over /ws/telemetry.
+
+STEP 3 (WebSocket Client Reception &amp; Buffering):
+  • NexusWsClient receives JSON frame, updates latency RTT (via 5s Ping/Pong), and passes frame to useWebSocketTelemetry hook.
+  • App.tsx appends frame to the machine's 30-point FIFO sliding window &amp; recalculates machine health status.
+
+STEP 4 (Live Charts &amp; Audio Alert Trigger):
+  • Recharts AreaChart / Dual Sync / Fleet Overlay / Radar / Histogram re-render smoothly (isAnimationActive={false}).
+  • StaticBaselineInspector computes deviation (&Delta;) against ISO 10816 golden-run curves.
+  • If a Critical excursion arrives (e.g., Temp &gt; 85&deg;C), audioAlert.ts resumes AudioContext and synthesizes an 880Hz/1175Hz siren.
+</pre>
+
+    <!-- Section 4: Technology Stack Table -->
+    <h2>4. Which Technologies Did I Use &amp; Why?</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Layer</th>
+          <th style="width: 24%;">Technology / Library</th>
+          <th style="width: 31%;">Exact Role in Project</th>
+          <th style="width: 28%;">Why Chosen Over Alternatives</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>UI Framework</strong></td>
+          <td class="font-mono">React 18.3 + TypeScript 5.4</td>
+          <td>Component architecture &amp; strict compile-time sensor/event types</td>
+          <td>Predictable reactive updates &amp; type safety across telemetry payloads</td>
+        </tr>
+        <tr>
+          <td><strong>Build &amp; Styling</strong></td>
+          <td class="font-mono">Vite 5.2 + Tailwind CSS 3.4</td>
+          <td>Fast dev bundling, vendor code-splitting, dark SCADA theme</td>
+          <td>Sub-second HMR &amp; utility classes for high-contrast control room UI</td>
+        </tr>
+        <tr>
+          <td><strong>Data Charts</strong></td>
+          <td class="font-mono">Recharts 2.12 + Lucide Icons</td>
+          <td>AreaChart, LineChart (Fleet), BarChart (Histogram), RadarChart, &lt;Brush&gt;</td>
+          <td>Crisp SVG scaling on 4K displays, native React state &amp; <span class="font-mono">syncId</span> lock vs Chart.js canvas</td>
+        </tr>
+        <tr>
+          <td><strong>Audio Engine</strong></td>
+          <td class="font-mono">Browser Web Audio API</td>
+          <td>Synthesizes 880Hz &rarr; 1175Hz two-tone sawtooth siren via oscillators</td>
+          <td>Zero external MP3 dependencies &amp; instant sub-millisecond playback</td>
+        </tr>
+        <tr>
+          <td><strong>Backend API</strong></td>
+          <td class="font-mono">Node.js + Express 4.19 + CORS</td>
+          <td>REST ingestion (<span class="font-mono">/api/telemetry/ingest</span>), static baselines, workflow routes</td>
+          <td>Lightweight async event loop handles 285k writes/sec easily</td>
+        </tr>
+        <tr>
+          <td><strong>Real-Time Hub</strong></td>
+          <td class="font-mono">ws 8.17 (RFC 6455) + Native WS</td>
+          <td>1Hz bidirectional telemetry push, subscriptions, Ping/Pong RTT</td>
+          <td>Eliminates HTTP polling header bloat; keeps latency &lt; 15ms</td>
+        </tr>
+        <tr>
+          <td><strong>Rule Engine</strong></td>
+          <td class="font-mono">Kahn's DAG + RxJS Observables</td>
+          <td>Cycle rejection + <span class="font-mono">Observable/Subject/bufferCount/map/filter</span> execution</td>
+          <td>Declarative JSON graphs prevent <span class="font-mono">eval()</span> security flaws and infinite loops</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Section 5: Rapid-Fire Examiner Questions -->
+    <h2>5. Rapid-Fire Viva Q&amp;A (Read Out Loud If Examiner Interrupts!)</h2>
+
+    <div class="qna-box">
+      <h4>Q: "Wait &mdash; is your code frontend or backend?"</h4>
+      <p><strong>Your Answer:</strong> "Primarily <strong>Frontend Real-Time Dashboard &amp; Alert Integration</strong> (React, TypeScript, Recharts, WebSocket client, Web Audio synthesizer), AND because I built this solo, I also wrote the <strong>Node.js/Express WebSocket server, ingestion REST API, Kahn DAG validator, and RxJS stream backend</strong> to power it live."</p>
+    </div>
+
+    <div class="qna-box">
+      <h4>Q: "Which type of logic did you write yourself in this project?"</h4>
+      <p><strong>Your Answer:</strong> "I wrote 6 main logic modules: (1) <strong>O(1) 30-sample FIFO sliding window buffering</strong> for telemetry history; (2) <strong>5-point Simple Moving Average</strong> noise smoothing; (3) <strong>Dual-threshold Warning/Critical state evaluation</strong> &amp; 5-axis equipment health normalization; (4) <strong>Mean-reverting physical drift simulation</strong>; (5) <strong>Exponential backoff WebSocket reconnection &amp; offline fallback</strong>; and (6) <strong>Kahn's Topological Sort (O(V+E))</strong> to validate DAG workflows without cycles."</p>
+    </div>
+
+    <div class="qna-box">
+      <h4>Q: "How does the alarm sound work without audio files?"</h4>
+      <p><strong>Your Answer:</strong> "In <span class="font-mono">audioAlert.ts</span>, I used the browser's built-in <strong>Web Audio API</strong>. On user interaction, it calls <span class="font-mono">await audioCtx.resume()</span> to satisfy browser autoplay rules, creates two <span class="font-mono">OscillatorNode</span> sawtooth generators (880Hz followed by 1175Hz), shapes their volume envelope through a <span class="font-mono">GainNode</span>, and routes them directly to the speakers."</p>
+    </div>
+
+    <div class="qna-box">
+      <h4>Q: "How do you prevent the dashboard from crashing if the backend is turned off?"</h4>
+      <p><strong>Your Answer:</strong> "I implemented automatic <strong>dual-feed arbitration</strong> in <span class="font-mono">App.tsx</span>. When the WebSocket connects, the UI renders live server frames. If the server stops, <span class="font-mono">NexusWsClient</span> tries reconnecting with exponential backoff while the dashboard seamlessly falls back to a bounded client-side simulation loop or switches to <strong>Static Baseline</strong> mode."</p>
+    </div>
+
+    <div class="qna-box">
+      <h4>Q: "How do we verify your logic actually works?"</h4>
+      <p><strong>Your Answer:</strong> "Everything is covered by <strong>42 passing automated tests</strong> across 4 test suites (<span class="font-mono">validate-telemetry.js</span> 12/12, <span class="font-mono">validate-workflow-graph.js</span> 10/10, <span class="font-mono">test-stream-engine.js</span> 10/10, <span class="font-mono">mid-project-audit.js</span> 10/10) plus a live ingestion benchmark measuring <strong>285,255 writes/sec</strong>."</p>
+    </div>
+
+    <div style="margin-top: 8px; padding-top: 5px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 8.5px; color: #64748b;">
+      <span>NexusFlow &bull; Logic, Role &amp; Tech Stack Viva Answer Guide</span>
+      <span>github.com/prakharshukla2006/NexusFlow-Visual-IoT-Telemetry-Rule-Engine</span>
+      <span>Prakhar Shukla</span>
+    </div>
+  </div>
+</body>
+</html>

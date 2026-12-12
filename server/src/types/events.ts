@@ -82,6 +82,7 @@ export interface WsRuleAlertPayload {
   threshold: number;
   actualValue: number;
   timestamp: string;
+  actionType?: 'webhook' | 'mock_sms' | 'browser_push' | 'mqtt' | 'sms' | 'audio_beacon';
   actionStatus: 'pending' | 'dispatched' | 'webhook_delivered' | 'mock_sms_sent';
   actionDestination: string;
 }

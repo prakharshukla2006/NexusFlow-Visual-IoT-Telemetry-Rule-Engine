@@ -98,8 +98,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">
               Solo Full-Stack
             </span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              Week 2 Complete
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Week 3 Complete
             </span>
           </div>
           <p className="text-slate-300 font-medium leading-tight">
@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span className="text-slate-300">Engine Online</span>
           </div>
-          <span className="text-slate-400">v1.2.0-w2</span>
+          <span className="text-slate-400">v1.3.0-w3</span>
         </div>
       </div>
     </aside>

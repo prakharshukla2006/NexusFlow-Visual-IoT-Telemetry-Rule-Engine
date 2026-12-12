@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { WsNetworkStats, TelemetryFeedMode } from '../../types/telemetry';
+import { API_BASE_URL } from '../../config/apiConfig';
 
 interface WsNetworkDiagnosticsModalProps {
   isOpen: boolean;
@@ -39,7 +40,7 @@ export const WsNetworkDiagnosticsModal: React.FC<WsNetworkDiagnosticsModalProps>
   const handleSendTestIngest = async () => {
     try {
       setIngestStatus('Sending test sensor frame to /api/telemetry/ingest...');
-      const response = await fetch('http://localhost:4000/api/telemetry/ingest', {
+      const response = await fetch(`${API_BASE_URL}/api/telemetry/ingest`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -165,7 +166,7 @@ export const WsNetworkDiagnosticsModal: React.FC<WsNetworkDiagnosticsModalProps>
           </div>
           <div className="flex justify-between">
             <span>REST Gateway:</span>
-            <span className="text-slate-200">http://localhost:4000/api</span>
+            <span className="text-slate-200">{API_BASE_URL}/api</span>
           </div>
           <div className="flex justify-between">
             <span>Client Session ID:</span>

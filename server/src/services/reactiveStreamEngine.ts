@@ -266,12 +266,113 @@ export interface CompiledPipeline {
   severity: string;
   actionType: string;
   target?: string;
+  branchCount: number;
+  evaluatedCount: number;
+  triggeredCount: number;
+  lastTriggeredAt?: number;
   feed: (event: TelemetryStreamEvent) => void;
   unsubscribe: () => void;
 }
 
+interface CompiledBranchSpec {
+  machineId: string;
+  metric: string;
+  sourceNodeId: string;
+  windowSize: number;
+  operator: string;
+  limit: number;
+  severity: string;
+  actionType: string;
+  target?: string;
+}
+
+/**
+ * Extracts all executable DAG branches (dataSource -> [movingAverage] -> thresholdCheck -> actionAlert).
+ * Supports single linear graphs as well as multi-branch forks.
+ */
+function extractDagBranches(graph: WorkflowGraph): CompiledBranchSpec[] {
+  const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+  const adj = new Map<string, string[]>();
+  for (const n of graph.nodes) {
+    adj.set(n.id, []);
+  }
+  for (const e of graph.edges) {
+    adj.get(e.source)?.push(e.target);
+  }
+
+  const branches: CompiledBranchSpec[] = [];
+  const sourceNodes = graph.nodes.filter((n) => n.type === 'dataSource');
+
+  for (const src of sourceNodes) {
+    const dfs = (
+      currId: string,
+      windowSize: number,
+      lastThresh?: { operator: string; limit: number }
+    ) => {
+      const curr = nodeMap.get(currId);
+      if (!curr) return;
+
+      let nextWindow = windowSize;
+      let nextThresh = lastThresh;
+
+      if (curr.type === 'movingAverage') {
+        nextWindow = curr.data.windowSize || 5;
+      } else if (curr.type === 'thresholdCheck') {
+        nextThresh = {
+          operator: curr.data.operator || '>',
+          limit: curr.data.limit ?? 85.0,
+        };
+      } else if (curr.type === 'actionAlert' && nextThresh) {
+        branches.push({
+          machineId: src.data.machineId || 'T-101',
+          metric: src.data.metric || 'temperature',
+          sourceNodeId: src.id,
+          windowSize: nextWindow,
+          operator: nextThresh.operator,
+          limit: nextThresh.limit,
+          severity: curr.data.severity || 'critical',
+          actionType: curr.data.actionType || 'webhook',
+          target: curr.data.target,
+        });
+        return;
+      }
+
+      for (const nxtId of adj.get(currId) || []) {
+        dfs(nxtId, nextWindow, nextThresh);
+      }
+    };
+
+    dfs(src.id, 1, undefined);
+  }
+
+  // Fallback for valid graphs with implicit chain
+  if (branches.length === 0) {
+    const sourceNode = graph.nodes.find((n) => n.type === 'dataSource');
+    const avgNode = graph.nodes.find((n) => n.type === 'movingAverage');
+    const threshNode = graph.nodes.find((n) => n.type === 'thresholdCheck');
+    const alertNode = graph.nodes.find((n) => n.type === 'actionAlert');
+
+    if (sourceNode && threshNode && alertNode) {
+      branches.push({
+        machineId: sourceNode.data.machineId || 'T-101',
+        metric: sourceNode.data.metric || 'temperature',
+        sourceNodeId: sourceNode.id,
+        windowSize: avgNode ? avgNode.data.windowSize || 5 : 1,
+        operator: threshNode.data.operator || '>',
+        limit: threshNode.data.limit ?? 85.0,
+        severity: alertNode.data.severity || 'critical',
+        actionType: alertNode.data.actionType || 'webhook',
+        target: alertNode.data.target,
+      });
+    }
+  }
+
+  return branches;
+}
+
 /**
  * Compiles a validated WorkflowGraph into an executable reactive stream pipeline
+ * (supports both single-path pipelines and multi-branch fork DAG topologies).
  */
 export function compileGraphToPipeline(
   graph: WorkflowGraph,
@@ -285,29 +386,15 @@ export function compileGraphToPipeline(
     };
   }
 
-  // Extract nodes by type
-  const sourceNode = graph.nodes.find((n) => n.type === 'dataSource');
-  const avgNode = graph.nodes.find((n) => n.type === 'movingAverage');
-  const threshNode = graph.nodes.find((n) => n.type === 'thresholdCheck');
-  const alertNode = graph.nodes.find((n) => n.type === 'actionAlert');
-
-  if (!sourceNode || !threshNode || !alertNode) {
+  const branches = extractDagBranches(graph);
+  if (branches.length === 0) {
     return {
       success: false,
       error: 'Workflow requires at least dataSource, thresholdCheck, and actionAlert nodes',
     };
   }
 
-  const machineId = sourceNode.data.machineId || 'T-101';
-  const metric = sourceNode.data.metric || 'temperature';
-  const windowSize = avgNode ? (avgNode.data.windowSize || 5) : 1;
-  const operator = threshNode.data.operator || '>';
-  const limit = threshNode.data.limit ?? 85.0;
-  const severity = alertNode.data.severity || 'critical';
-  const actionType = alertNode.data.actionType || 'webhook';
-  const target = alertNode.data.target;
-
-  // Create stream subject
+  // Create shared multicast stream subject
   const input$ = new Subject<TelemetryStreamEvent>();
 
   // Helper comparator
@@ -323,86 +410,82 @@ export function compileGraphToPipeline(
     }
   };
 
-  let subscription: Subscription;
-
-  if (avgNode && windowSize > 1) {
-    // Pipeline with sliding window moving average
-    subscription = input$
-      .pipe(
-        // Filter by target machine and metric existence
-        filter((ev: TelemetryStreamEvent) => ev.machineId === machineId && typeof ev.metrics[metric] === 'number'),
-        // Extract raw numeric metric
-        map((ev: TelemetryStreamEvent) => ev.metrics[metric]),
-        // Sliding window of windowSize
-        bufferCount<number>(windowSize, 1),
-        // Calculate mathematical mean
-        map((window: number[]) => {
-          const sum = window.reduce((acc: number, curr: number) => acc + curr, 0);
-          return Math.round((sum / window.length) * 100) / 100;
-        }),
-        // Filter by threshold condition
-        filter((computedAvg: number) => evaluateCondition(computedAvg, operator, limit)),
-        // Emit alert
-        tap((triggerVal: number) => {
-          const alertPayload: RuleAlertDispatched = {
-            workflowId: graph.workflowId,
-            workflowName: graph.name,
-            machineId,
-            metric,
-            triggerValue: triggerVal,
-            thresholdLimit: limit,
-            operator,
-            severity,
-            actionType,
-            target,
-            timestamp: Date.now(),
-          };
-          onAlert(alertPayload);
-        })
-      )
-      .subscribe(() => {});
-  } else {
-    // Direct point evaluation pipeline
-    subscription = input$
-      .pipe(
-        filter((ev: TelemetryStreamEvent) => ev.machineId === machineId && typeof ev.metrics[metric] === 'number'),
-        map((ev: TelemetryStreamEvent) => ev.metrics[metric]),
-        filter((val: number) => evaluateCondition(val, operator, limit)),
-        tap((triggerVal: number) => {
-          const alertPayload: RuleAlertDispatched = {
-            workflowId: graph.workflowId,
-            workflowName: graph.name,
-            machineId,
-            metric,
-            triggerValue: triggerVal,
-            thresholdLimit: limit,
-            operator,
-            severity,
-            actionType,
-            target,
-            timestamp: Date.now(),
-          };
-          onAlert(alertPayload);
-        })
-      )
-      .subscribe(() => {});
-  }
+  const subscriptions: Subscription[] = [];
+  const primary = branches[0];
 
   const pipeline: CompiledPipeline = {
     workflowId: graph.workflowId,
     workflowName: graph.name,
-    machineId,
-    metric,
-    sourceNodeId: sourceNode.id,
-    windowSize,
-    operator,
-    limit,
-    severity,
-    actionType,
-    target,
-    feed: (event: TelemetryStreamEvent) => input$.next(event),
-    unsubscribe: () => subscription.unsubscribe(),
+    machineId: primary.machineId,
+    metric: primary.metric,
+    sourceNodeId: primary.sourceNodeId,
+    windowSize: primary.windowSize,
+    operator: primary.operator,
+    limit: primary.limit,
+    severity: primary.severity,
+    actionType: primary.actionType,
+    target: primary.target,
+    branchCount: branches.length,
+    evaluatedCount: 0,
+    triggeredCount: 0,
+    feed: (event: TelemetryStreamEvent) => {
+      pipeline.evaluatedCount++;
+      input$.next(event);
+    },
+    unsubscribe: () => {
+      for (const s of subscriptions) {
+        s.unsubscribe();
+      }
+    },
   };
+
+  for (const branch of branches) {
+    const emitAlert = (triggerVal: number) => {
+      pipeline.triggeredCount++;
+      pipeline.lastTriggeredAt = Date.now();
+      const alertPayload: RuleAlertDispatched = {
+        workflowId: graph.workflowId,
+        workflowName: graph.name,
+        machineId: branch.machineId,
+        metric: branch.metric,
+        triggerValue: triggerVal,
+        thresholdLimit: branch.limit,
+        operator: branch.operator,
+        severity: branch.severity,
+        actionType: branch.actionType,
+        target: branch.target,
+        timestamp: Date.now(),
+      };
+      onAlert(alertPayload);
+    };
+
+    if (branch.windowSize > 1) {
+      const sub = input$
+        .pipe(
+          filter((ev: TelemetryStreamEvent) => ev.machineId === branch.machineId && typeof ev.metrics[branch.metric] === 'number'),
+          map((ev: TelemetryStreamEvent) => ev.metrics[branch.metric]),
+          bufferCount<number>(branch.windowSize, 1),
+          map((window: number[]) => {
+            const sum = window.reduce((acc: number, curr: number) => acc + curr, 0);
+            return Math.round((sum / window.length) * 100) / 100;
+          }),
+          filter((computedAvg: number) => evaluateCondition(computedAvg, branch.operator, branch.limit)),
+          tap(emitAlert)
+        )
+        .subscribe(() => {});
+      subscriptions.push(sub);
+    } else {
+      const sub = input$
+        .pipe(
+          filter((ev: TelemetryStreamEvent) => ev.machineId === branch.machineId && typeof ev.metrics[branch.metric] === 'number'),
+          map((ev: TelemetryStreamEvent) => ev.metrics[branch.metric]),
+          filter((val: number) => evaluateCondition(val, branch.operator, branch.limit)),
+          tap(emitAlert)
+        )
+        .subscribe(() => {});
+      subscriptions.push(sub);
+    }
+  }
 
   return { success: true, pipeline };
 }
@@ -414,6 +497,7 @@ export class WorkflowExecutionRegistry {
   private static instance: WorkflowExecutionRegistry;
   private activePipelines: Map<string, CompiledPipeline> = new Map();
   private alertHistory: RuleAlertDispatched[] = [];
+  private alertListeners: Set<(alert: RuleAlertDispatched) => void> = new Set();
 
   private constructor() {}
 
@@ -424,7 +508,14 @@ export class WorkflowExecutionRegistry {
     return WorkflowExecutionRegistry.instance;
   }
 
-  registerWorkflow(graph: WorkflowGraph): { success: boolean; error?: string } {
+  onAlert(listener: (alert: RuleAlertDispatched) => void): () => void {
+    this.alertListeners.add(listener);
+    return () => {
+      this.alertListeners.delete(listener);
+    };
+  }
+
+  registerWorkflow(graph: WorkflowGraph): { success: boolean; error?: string; branchCount?: number } {
     if (this.activePipelines.has(graph.workflowId)) {
       this.unregisterWorkflow(graph.workflowId);
     }
@@ -432,6 +523,13 @@ export class WorkflowExecutionRegistry {
     const res = compileGraphToPipeline(graph, (alert) => {
       this.alertHistory.unshift(alert);
       if (this.alertHistory.length > 50) this.alertHistory.pop();
+      for (const listener of this.alertListeners) {
+        try {
+          listener(alert);
+        } catch (err) {
+          console.error('[WorkflowExecutionRegistry] Alert listener error:', err);
+        }
+      }
     });
 
     if (!res.success || !res.pipeline) {
@@ -439,7 +537,7 @@ export class WorkflowExecutionRegistry {
     }
 
     this.activePipelines.set(graph.workflowId, res.pipeline);
-    return { success: true };
+    return { success: true, branchCount: res.pipeline.branchCount };
   }
 
   unregisterWorkflow(workflowId: string): boolean {
@@ -465,6 +563,10 @@ export class WorkflowExecutionRegistry {
     windowSize: number;
     threshold: string;
     severity: string;
+    branchCount: number;
+    evaluatedCount: number;
+    triggeredCount: number;
+    lastTriggeredAt?: number;
   }> {
     return Array.from(this.activePipelines.values()).map((p) => ({
       workflowId: p.workflowId,
@@ -474,6 +576,10 @@ export class WorkflowExecutionRegistry {
       windowSize: p.windowSize,
       threshold: `${p.operator} ${p.limit}`,
       severity: p.severity,
+      branchCount: p.branchCount,
+      evaluatedCount: p.evaluatedCount,
+      triggeredCount: p.triggeredCount,
+      lastTriggeredAt: p.lastTriggeredAt,
     }));
   }
 

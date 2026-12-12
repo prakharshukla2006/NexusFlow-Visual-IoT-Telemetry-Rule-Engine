@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import {
   Play,
   CheckCircle2,
@@ -18,6 +18,7 @@ import {
   Download,
 } from 'lucide-react';
 import { MetricType } from '../../types/telemetry';
+import { API_BASE_URL } from '../../config/apiConfig';
 
 export interface CanvasNode {
   id: string;
@@ -168,10 +169,19 @@ const PRESET_CYCLIC: { nodes: CanvasNode[]; edges: CanvasEdge[] } = {
 
 interface VisualWorkflowCanvasProps {
   currentLiveMetrics?: Record<string, number>;
+  selectedMachineId?: string;
+  onAuditEvent?: (entry: {
+    level: 'INFO' | 'WARN' | 'CRIT' | 'DAG';
+    source: string;
+    message: string;
+    metadata?: string;
+  }) => void;
 }
 
 export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
   currentLiveMetrics,
+  selectedMachineId = 'T-101',
+  onAuditEvent,
 }) => {
   const [nodes, setNodes] = useState<CanvasNode[]>(PRESET_LINEAR.nodes);
   const [edges, setEdges] = useState<CanvasEdge[]>(PRESET_LINEAR.edges);
@@ -189,10 +199,63 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
     executionOrder?: string[];
   }>({ status: 'idle' });
 
-  // Deployment state
+  // Deployment & live execution state (Week 3)
   const [deployStatus, setDeployStatus] = useState<string | null>(null);
   const [isJsonModalOpen, setIsJsonModalOpen] = useState<boolean>(false);
   const [copiedJson, setCopiedJson] = useState<boolean>(false);
+  const [activeBackendPipelines, setActiveBackendPipelines] = useState<
+    Array<{
+      workflowId: string;
+      workflowName: string;
+      machineId: string;
+      metric: string;
+      threshold: string;
+      severity: string;
+      branchCount?: number;
+      evaluatedCount?: number;
+      triggeredCount?: number;
+    }>
+  >([]);
+  const [backendRuleAlerts, setBackendRuleAlerts] = useState<
+    Array<{
+      workflowId: string;
+      workflowName: string;
+      machineId: string;
+      metric: string;
+      triggerValue: number;
+      thresholdLimit: number;
+      operator: string;
+      severity: string;
+      actionType: string;
+      timestamp: number;
+    }>
+  >([]);
+  const [isSimulatingTick, setIsSimulatingTick] = useState<boolean>(false);
+
+  const refreshBackendExecutionState = useCallback(async () => {
+    try {
+      const [pipeRes, alertRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/workflows/active/pipelines`),
+        fetch(`${API_BASE_URL}/api/workflows/alerts`),
+      ]);
+      if (pipeRes.ok) {
+        const pipeJson = await pipeRes.json();
+        setActiveBackendPipelines(pipeJson.data || []);
+      }
+      if (alertRes.ok) {
+        const alertJson = await alertRes.json();
+        setBackendRuleAlerts((alertJson.data || []).slice(0, 6));
+      }
+    } catch {
+      // Offline standalone fallback
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshBackendExecutionState();
+    const timer = setInterval(refreshBackendExecutionState, 3000);
+    return () => clearInterval(timer);
+  }, [refreshBackendExecutionState]);
 
   // Dragging state for canvas nodes
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
@@ -374,7 +437,7 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
   const handleValidateGraph = async () => {
     setIsValidating(true);
     try {
-      const response = await fetch('http://localhost:4000/api/workflows/validate', {
+      const response = await fetch(`${API_BASE_URL}/api/workflows/validate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(serializedJsonGraph),
@@ -388,12 +451,24 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
           executionOrder: data.executionOrder,
           warnings: data.warnings,
         });
+        onAuditEvent?.({
+          level: 'DAG',
+          source: 'GraphValidator',
+          message: `Workflow "${workflowName}" validated (${nodes.length} nodes, ${edges.length} edges, 0 cycles)`,
+          metadata: `Topological order: ${(data.executionOrder || []).join(' -> ')}`,
+        });
       } else {
         setValidationResult({
           status: 'invalid',
           message: data.message || 'Validation failed',
           errors: data.errors || [data.message],
           warnings: data.warnings,
+        });
+        onAuditEvent?.({
+          level: 'WARN',
+          source: 'GraphValidator',
+          message: `Workflow "${workflowName}" rejected by DAG validator`,
+          metadata: (data.errors || []).join('; '),
         });
       }
     } catch {
@@ -477,7 +552,7 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
   const handleDeployToEngine = async () => {
     setDeployStatus('Deploying to reactive stream engine...');
     try {
-      const regResp = await fetch('http://localhost:4000/api/workflows', {
+      const regResp = await fetch(`${API_BASE_URL}/api/workflows`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(serializedJsonGraph),
@@ -490,17 +565,68 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
       }
 
       const deployResp = await fetch(
-        `http://localhost:4000/api/workflows/${workflowId}/deploy`,
+        `${API_BASE_URL}/api/workflows/${workflowId}/deploy`,
         { method: 'POST' }
       );
       const deployData = await deployResp.json();
       if (deployResp.ok) {
-        setDeployStatus(`✓ Active: Deployed to RxJS stream engine (${workflowId})`);
+        setDeployStatus(
+          `✓ Active: Deployed to RxJS stream engine (${workflowId}, ${deployData.branchCount || 1} branch(es))`
+        );
+        onAuditEvent?.({
+          level: 'DAG',
+          source: 'RxJSCompiler',
+          message: `Deployed pipeline "${workflowName}" (${workflowId}) with ${deployData.branchCount || 1} active branch(es)`,
+          metadata: 'Live telemetry evaluation enabled',
+        });
+        refreshBackendExecutionState();
       } else {
         setDeployStatus(`Deployment failed: ${deployData.message}`);
       }
     } catch {
       setDeployStatus(`✓ Registered locally into reactive workflow pipeline buffer`);
+    }
+  };
+
+  // Evaluate a live telemetry tick against active RxJS backend pipelines
+  const handleSimulateLiveTick = async () => {
+    setIsSimulatingTick(true);
+    try {
+      const srcNode = nodes.find((n) => n.type === 'dataSource');
+      const targetMachine = srcNode?.data.machineId || selectedMachineId;
+      const metricsPayload = {
+        temperature: currentLiveMetrics?.temperature ?? 88.2,
+        vibration: currentLiveMetrics?.vibration ?? 3.4,
+        pressure: currentLiveMetrics?.pressure ?? 125.0,
+        rpm: currentLiveMetrics?.rpm ?? 3240,
+        power: currentLiveMetrics?.power ?? 452.0,
+      };
+      const resp = await fetch(`${API_BASE_URL}/api/workflows/simulate-tick`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          machineId: targetMachine,
+          timestamp: Date.now(),
+          metrics: metricsPayload,
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        setDeployStatus(
+          `⚡ Evaluated frame for ${targetMachine}: ${data.alertsTriggered} RxJS rule alert(s) triggered`
+        );
+        onAuditEvent?.({
+          level: data.alertsTriggered > 0 ? 'CRIT' : 'INFO',
+          source: 'RuleEngine',
+          message: `Evaluated live frame on ${targetMachine} (${data.alertsTriggered} rule alert(s) fired)`,
+          metadata: `Temp: ${metricsPayload.temperature.toFixed(1)}°C • Vib: ${metricsPayload.vibration.toFixed(2)} mm/s`,
+        });
+        refreshBackendExecutionState();
+      }
+    } catch {
+      setDeployStatus('Backend offline — live node evaluation continues directly on canvas');
+    } finally {
+      setIsSimulatingTick(false);
     }
   };
 
@@ -636,6 +762,17 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
           >
             <Zap className="w-3.5 h-3.5" />
             <span>Deploy to Engine</span>
+          </button>
+
+          {/* Simulate Live Tick Button (Week 3) */}
+          <button
+            onClick={handleSimulateLiveTick}
+            disabled={isSimulatingTick}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition shadow-sm"
+            title="Push current live telemetry tick through compiled backend RxJS pipelines"
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>{isSimulatingTick ? 'Evaluating...' : 'Test Live Tick'}</span>
           </button>
 
           {/* View JSON Modal Button */}
@@ -793,6 +930,14 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
               const pathD = `M ${start.x} ${start.y} C ${start.x + dx} ${start.y}, ${end.x - dx} ${end.y}, ${end.x} ${end.y}`;
 
               const isCyclicEdge = edge.id === 'e-cycle';
+              const srcNode = nodes.find((n) => n.id === edge.source);
+              const dstNode = nodes.find((n) => n.id === edge.target);
+              const edgeTriggered =
+                !isCyclicEdge &&
+                ((srcNode?.type === 'thresholdCheck' &&
+                  evaluateThresholdOp(liveMetricVal, srcNode.data.operator || '>', srcNode.data.limit ?? 85.0)) ||
+                  (dstNode?.type === 'thresholdCheck' &&
+                    evaluateThresholdOp(liveMetricVal, dstNode.data.operator || '>', dstNode.data.limit ?? 85.0)));
 
               return (
                 <g key={edge.id}>
@@ -800,15 +945,15 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={isCyclicEdge ? '#f43f5e' : 'url(#edgeGrad)'}
-                    strokeWidth={isCyclicEdge ? 2.5 : 2}
+                    stroke={isCyclicEdge ? '#f43f5e' : edgeTriggered ? '#fb7185' : 'url(#edgeGrad)'}
+                    strokeWidth={isCyclicEdge || edgeTriggered ? 2.5 : 2}
                     strokeDasharray={isCyclicEdge ? '4 4' : undefined}
                     filter="url(#glow)"
                   />
-                  {/* Moving pulse indicator */}
+                  {/* Moving telemetry flow pulse indicator */}
                   {!isCyclicEdge && (
-                    <circle r="3.5" fill="#38bdf8">
-                      <animateMotion path={pathD} dur="2s" repeatCount="indefinite" />
+                    <circle r={edgeTriggered ? '4.5' : '3.5'} fill={edgeTriggered ? '#f43f5e' : '#38bdf8'}>
+                      <animateMotion path={pathD} dur={edgeTriggered ? '1.1s' : '2s'} repeatCount="indefinite" />
                     </circle>
                   )}
                 </g>
@@ -1201,6 +1346,86 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
               </span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Live RxJS Pipelines & Rule Events Execution Panel (Week 3) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-industrial-900 border border-industrial-800 rounded-xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between border-b border-industrial-800 pb-2">
+            <div className="flex items-center space-x-2 text-xs font-semibold text-white">
+              <Cpu className="w-4 h-4 text-cyan-400" />
+              <span>Active Compiled RxJS Pipelines</span>
+            </div>
+            <span className="text-[10px] font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">
+              {activeBackendPipelines.length} Running
+            </span>
+          </div>
+          {activeBackendPipelines.length === 0 ? (
+            <p className="text-[11px] font-mono text-slate-400 py-2">
+              Start backend server or click "Deploy to Engine" to monitor live compiled RxJS pipelines.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {activeBackendPipelines.map((p) => (
+                <div
+                  key={p.workflowId}
+                  className="flex items-center justify-between bg-industrial-950 border border-industrial-800 rounded-lg px-3 py-2 text-[11px] font-mono"
+                >
+                  <div>
+                    <div className="text-slate-200 font-semibold">{p.workflowName}</div>
+                    <div className="text-[10px] text-slate-400">
+                      {p.machineId} • {p.metric} {p.threshold} ({p.branchCount || 1} branch)
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-cyan-300">{p.evaluatedCount ?? 0} evals</div>
+                    <div className={(p.triggeredCount ?? 0) > 0 ? 'text-rose-400 font-bold' : 'text-emerald-400'}>
+                      {p.triggeredCount ?? 0} triggers
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-industrial-900 border border-industrial-800 rounded-xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between border-b border-industrial-800 pb-2">
+            <div className="flex items-center space-x-2 text-xs font-semibold text-white">
+              <AlertTriangle className="w-4 h-4 text-amber-400" />
+              <span>Recent RxJS Rule Trigger Events</span>
+            </div>
+            <span className="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">
+              Live Engine Feed
+            </span>
+          </div>
+          {backendRuleAlerts.length === 0 ? (
+            <p className="text-[11px] font-mono text-slate-400 py-2">
+              No threshold excursions dispatched yet. Click "Test Live Tick" or wait for 1Hz telemetry excursion.
+            </p>
+          ) : (
+            <div className="space-y-1.5 max-h-40 overflow-y-auto">
+              {backendRuleAlerts.map((a, idx) => (
+                <div
+                  key={`${a.workflowId}-${a.timestamp}-${idx}`}
+                  className="flex items-center justify-between bg-industrial-950 border border-rose-500/20 rounded-lg px-3 py-1.5 text-[11px] font-mono"
+                >
+                  <div>
+                    <span className="text-rose-300 font-bold">{a.machineId}</span>{' '}
+                    <span className="text-slate-300">{a.metric}:</span>{' '}
+                    <span className="text-white font-bold">{a.triggerValue}</span>{' '}
+                    <span className="text-slate-400">
+                      ({a.operator} {a.thresholdLimit})
+                    </span>
+                  </div>
+                  <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">
+                    {a.actionType}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
