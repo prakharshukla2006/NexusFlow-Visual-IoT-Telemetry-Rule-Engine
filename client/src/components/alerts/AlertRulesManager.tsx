@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   BellRing,
   AlertTriangle,
@@ -11,9 +11,25 @@ import {
   Activity,
   Radio,
   ExternalLink,
+  Send,
+  MessageSquare,
 } from 'lucide-react';
 import { RuleAlertEvent, SensorThresholds, MetricType } from '../../types/telemetry';
 import { audioAlert } from '../../utils/audioAlert';
+import { API_BASE_URL } from '../../config/apiConfig';
+
+interface DispatchReceipt {
+  dispatchId: string;
+  alertId: string;
+  channel: string;
+  destination: string;
+  deliveryMode: 'live_http' | 'simulated_gateway';
+  status: 'delivered' | 'queued' | 'failed';
+  httpStatus?: number;
+  latencyMs: number;
+  summary: string;
+  dispatchedAt: string;
+}
 
 interface AlertRulesManagerProps {
   alerts: RuleAlertEvent[];
@@ -34,6 +50,78 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
 }) => {
   const [filterSeverity, setFilterSeverity] = useState<'all' | 'critical' | 'warning'>('all');
   const [audioTesting, setAudioTesting] = useState(false);
+  const [dispatches, setDispatches] = useState<DispatchReceipt[]>([]);
+  const [dispatchStats, setDispatchStats] = useState({ total: 0, webhooks: 0, sms: 0 });
+  const [dispatchFeedback, setDispatchFeedback] = useState<string | null>(null);
+
+  const loadDispatches = useCallback(async () => {
+    try {
+      const resp = await fetch(`${API_BASE_URL}/api/alerts/dispatches`);
+      if (!resp.ok) return;
+      const json = await resp.json();
+      if (Array.isArray(json.data)) setDispatches(json.data.slice(0, 8));
+      if (json.stats) setDispatchStats(json.stats);
+    } catch {
+      // Standalone mode keeps local test receipts
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDispatches();
+    const timer = setInterval(loadDispatches, 4000);
+    return () => clearInterval(timer);
+  }, [loadDispatches]);
+
+  const handleTestDispatch = async (channel: 'webhook' | 'mock_sms') => {
+    setDispatchFeedback(`Dispatching ${channel === 'webhook' ? 'HTTP Webhook POST' : 'Mock SMS'} test...`);
+    try {
+      const resp = await fetch(`${API_BASE_URL}/api/alerts/test-dispatch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel,
+          machineId: 'T-101',
+          metric: 'temperature',
+          threshold: 85.0,
+          actualValue: 88.4,
+        }),
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        setDispatchFeedback(`✓ ${json.message} (${json.receipt.dispatchId})`);
+        loadDispatches();
+        return;
+      }
+    } catch {
+      // Offline preview fallback
+    }
+
+    const fallbackReceipt: DispatchReceipt = {
+      dispatchId: `${channel === 'webhook' ? 'WHK' : 'SMS'}-${Date.now().toString().slice(-5)}`,
+      alertId: 'ALT-LOCAL',
+      channel,
+      destination:
+        channel === 'webhook'
+          ? 'https://api.factory.internal/alerts'
+          : '+1 (555) 019-8422 (Factory Ops)',
+      deliveryMode: 'simulated_gateway',
+      status: 'delivered',
+      httpStatus: channel === 'webhook' ? 200 : undefined,
+      latencyMs: 2,
+      summary:
+        channel === 'webhook'
+          ? 'Simulated HTTP 200 POST (T-101 temperature=88.4)'
+          : 'Simulated Twilio SMS sent to +1 (555) 019-8422',
+      dispatchedAt: new Date().toISOString(),
+    };
+    setDispatches((prev) => [fallbackReceipt, ...prev.slice(0, 7)]);
+    setDispatchStats((prev) => ({
+      total: prev.total + 1,
+      webhooks: prev.webhooks + (channel === 'webhook' ? 1 : 0),
+      sms: prev.sms + (channel === 'mock_sms' ? 1 : 0),
+    }));
+    setDispatchFeedback(`✓ Simulated ${channel} test logged locally (${fallbackReceipt.dispatchId})`);
+  };
 
   const filteredAlerts = alerts.filter((a) => {
     if (filterSeverity === 'all') return true;
@@ -258,6 +346,87 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+      </div>
+
+      {/* Outbound Webhook & Mock SMS Integration Log (Week 4) */}
+      <div className="bg-industrial-900 border border-industrial-800 rounded-xl p-5 shadow-lg space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-industrial-800">
+          <div className="flex items-center space-x-2.5">
+            <Send className="w-4 h-4 text-emerald-400" />
+            <div>
+              <h3 className="text-sm font-semibold text-white">
+                Outbound Webhook &amp; Mock SMS Dispatch Log
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                Total Dispatched: <strong className="text-white">{dispatchStats.total}</strong> • Webhooks:{' '}
+                <strong className="text-cyan-300">{dispatchStats.webhooks}</strong> • Mock SMS:{' '}
+                <strong className="text-emerald-300">{dispatchStats.sms}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => handleTestDispatch('webhook')}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Test Webhook POST</span>
+            </button>
+            <button
+              onClick={() => handleTestDispatch('mock_sms')}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 transition"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Test Mock SMS</span>
+            </button>
+          </div>
+        </div>
+
+        {dispatchFeedback && (
+          <div className="p-2.5 rounded-lg bg-industrial-950 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
+            {dispatchFeedback}
+          </div>
+        )}
+
+        {dispatches.length === 0 ? (
+          <div className="text-center py-6 text-slate-500 text-xs font-mono">
+            No outbound webhook/SMS receipts recorded yet. Click "Test Webhook POST" or wait for an active rule alert.
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {dispatches.map((rec) => (
+              <div
+                key={rec.dispatchId}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-industrial-950 border border-industrial-800 rounded-lg px-3.5 py-2.5 text-xs font-mono"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center space-x-2">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        rec.channel === 'webhook'
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      }`}
+                    >
+                      {rec.channel}
+                    </span>
+                    <span className="text-slate-300 font-semibold">{rec.destination}</span>
+                    <span className="text-[10px] text-slate-500">[{rec.dispatchId}]</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 font-sans">{rec.summary}</p>
+                </div>
+                <div className="flex items-center space-x-2 text-[10px] shrink-0">
+                  <span className="text-slate-400">{rec.latencyMs}ms</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase font-bold">
+                    {rec.httpStatus ? `HTTP ${rec.httpStatus} ` : ''}
+                    {rec.status}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

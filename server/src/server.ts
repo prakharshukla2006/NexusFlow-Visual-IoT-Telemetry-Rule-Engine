@@ -4,11 +4,13 @@ import cors from 'cors';
 import { NexusWebSocketServer } from './websocket/wsServer.js';
 import telemetryRoutes from './routes/telemetryRoutes.js';
 import workflowRoutes from './routes/workflowRoutes.js';
+import alertDispatchRoutes from './routes/alertDispatchRoutes.js';
 import {
   startTelemetryBroadcaster,
   INITIAL_FLEET_MACHINES,
 } from './services/telemetrySimulator.js';
 import { WorkflowExecutionRegistry } from './services/reactiveStreamEngine.js';
+import { AlertDispatchRegistry } from './services/alertDispatchService.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -19,15 +21,17 @@ app.use(express.json());
 // Mount API routes
 app.use('/api', telemetryRoutes);
 app.use('/api', workflowRoutes);
+app.use('/api', alertDispatchRoutes);
 
 // Basic health check
 app.get('/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'nexusflow-telemetry-engine',
-    version: '1.3.0-w3',
+    version: '1.4.0-w4',
     connectedWsClients: wsServer.getConnectedClientCount(),
     activeRulePipelines: WorkflowExecutionRegistry.getInstance().getActiveWorkflows().length,
+    dispatchedActions: AlertDispatchRegistry.getInstance().getStats().total,
     timestamp: new Date().toISOString(),
   });
 });
@@ -71,8 +75,26 @@ WorkflowExecutionRegistry.getInstance().onAlert((dispatched) => {
       ? 'webhook_delivered'
       : 'dispatched';
 
+  const alertId = `ALT-RX-${now.toString().slice(-5)}`;
+  const destination = dispatched.target || 'https://api.factory.internal/alerts';
+
+  // Execute outbound Webhook / Mock SMS integration asynchronously
+  void AlertDispatchRegistry.getInstance().dispatchAlertAction({
+    alertId,
+    ruleId: dispatched.workflowId,
+    ruleName: dispatched.workflowName,
+    machineId: dispatched.machineId,
+    machineName: machine?.name || dispatched.machineId,
+    metric: dispatched.metric,
+    severity,
+    threshold: dispatched.thresholdLimit,
+    actualValue: dispatched.triggerValue,
+    actionType: mappedActionType,
+    destination,
+  });
+
   wsServer.broadcastAlert({
-    id: `ALT-RX-${now.toString().slice(-5)}`,
+    id: alertId,
     ruleId: dispatched.workflowId,
     ruleName: dispatched.workflowName,
     machineId: dispatched.machineId,
@@ -89,7 +111,7 @@ WorkflowExecutionRegistry.getInstance().onAlert((dispatched) => {
     }),
     actionType: mappedActionType,
     actionStatus,
-    actionDestination: dispatched.target || 'RxJS Live Rule Pipeline',
+    actionDestination: destination,
   });
 });
 
