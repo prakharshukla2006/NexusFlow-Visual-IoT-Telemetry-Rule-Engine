@@ -6,6 +6,7 @@ import {
 import { wsServer } from '../server.js';
 import { WsTelemetryFramePayload } from '../types/events.js';
 import { WorkflowExecutionRegistry } from '../services/reactiveStreamEngine.js';
+import { TimeSeriesStore } from '../services/timeSeriesStore.js';
 
 const router = Router();
 
@@ -85,6 +86,9 @@ router.post('/telemetry/ingest', (req: Request, res: Response) => {
     isAnomaly: Number(temperature) > 85.0 || Number(vibration) > 3.5,
   };
 
+  // Persist in Time-Series Store (MongoDB Time-Series schema + NDJSON journal)
+  const persistedDoc = TimeSeriesStore.getInstance().insertReading(frame);
+
   // Broadcast through WebSocket Hub
   wsServer.broadcastTelemetry(frame);
 
@@ -103,8 +107,32 @@ router.post('/telemetry/ingest', (req: Request, res: Response) => {
 
   res.status(201).json({
     status: 'accepted',
-    message: 'Telemetry frame ingested and broadcasted',
+    message: 'Telemetry frame ingested, persisted, and broadcasted',
     frame,
+    persistedTimestamp: persistedDoc.timestamp,
+  });
+});
+
+// GET /api/telemetry/storage/stats - Time-Series storage engine stats & collection metadata
+router.get('/telemetry/storage/stats', (_req: Request, res: Response) => {
+  res.json({
+    status: 'success',
+    data: TimeSeriesStore.getInstance().getStats(),
+  });
+});
+
+// GET /api/telemetry/timeseries/:machineId - Query indexed Time-Series documents
+router.get('/telemetry/timeseries/:machineId', (req: Request, res: Response) => {
+  const machineId = req.params.machineId.toUpperCase();
+  const limit = Number(req.query.limit) || 50;
+  const docs = TimeSeriesStore.getInstance().queryByMachine(machineId, limit);
+
+  res.json({
+    status: 'success',
+    machineId,
+    count: docs.length,
+    collection: 'telemetry_readings',
+    data: docs,
   });
 });
 

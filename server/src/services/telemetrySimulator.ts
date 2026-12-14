@@ -1,6 +1,7 @@
 import { WsTelemetryFramePayload, WsRuleAlertPayload } from '../types/events.js';
 import { wsServer } from '../server.js';
 import { WorkflowExecutionRegistry } from './reactiveStreamEngine.js';
+import { TimeSeriesStore } from './timeSeriesStore.js';
 
 interface MachineState {
   id: string;
@@ -215,6 +216,9 @@ export function startTelemetryBroadcaster() {
       if (machineHistoryStore[machine.id].length > 50) {
         machineHistoryStore[machine.id].shift();
       }
+
+      // Persist in Time-Series collection store (bounded bucket + NDJSON journal)
+      TimeSeriesStore.getInstance().insertReading(frame);
 
       // Broadcast frame via WebSocket Server
       wsServer.broadcastTelemetry(frame);

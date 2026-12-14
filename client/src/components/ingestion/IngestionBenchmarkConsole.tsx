@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Zap,
   Play,
@@ -35,6 +35,46 @@ export const IngestionBenchmarkConsole: React.FC = () => {
   const [injectTemp, setInjectTemp] = useState(88.5);
   const [injectVib, setInjectVib] = useState(3.6);
   const [injectStatus, setInjectStatus] = useState<string | null>(null);
+
+  // Time-Series Storage Stats (Week 4 - T4.03)
+  const [storageStats, setStorageStats] = useState<{
+    totalWrites: number;
+    anomalyWrites: number;
+    bufferedDocuments: number;
+    trackedMachines: number;
+    journalSizeKb: number;
+  }>({
+    totalWrites: 0,
+    anomalyWrites: 0,
+    bufferedDocuments: 0,
+    trackedMachines: 4,
+    journalSizeKb: 0,
+  });
+
+  const refreshStorageStats = useCallback(async () => {
+    try {
+      const resp = await fetch(`${API_BASE_URL}/api/telemetry/storage/stats`);
+      if (!resp.ok) return;
+      const json = await resp.json();
+      if (json.data) {
+        setStorageStats({
+          totalWrites: json.data.totalWrites ?? 0,
+          anomalyWrites: json.data.anomalyWrites ?? 0,
+          bufferedDocuments: json.data.bufferedDocuments ?? 0,
+          trackedMachines: json.data.trackedMachines ?? 4,
+          journalSizeKb: json.data.journalSizeKb ?? 0,
+        });
+      }
+    } catch {
+      // Standalone mode ignores offline errors cleanly
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshStorageStats();
+    const timer = setInterval(refreshStorageStats, 4000);
+    return () => clearInterval(timer);
+  }, [refreshStorageStats]);
 
   const handleRunStressAudit = async () => {
     setIsRunningBenchmark(true);
@@ -88,7 +128,8 @@ export const IngestionBenchmarkConsole: React.FC = () => {
       });
 
       if (resp.ok) {
-        setInjectStatus(`✓ Ingested: ${injectMachineId} frame broadcasted via WebSocket Hub`);
+        setInjectStatus(`✓ Ingested: ${injectMachineId} frame persisted & broadcasted via WebSocket Hub`);
+        refreshStorageStats();
       } else {
         setInjectStatus(`Server responded: status ${resp.status}`);
       }
@@ -247,6 +288,45 @@ export const IngestionBenchmarkConsole: React.FC = () => {
             {injectStatus}
           </div>
         )}
+      </div>
+
+      {/* Time-Series Storage Collection Monitor (Week 4 - T4.03) */}
+      <div className="bg-industrial-900 border border-industrial-800 rounded-xl p-5 shadow-lg space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-industrial-800">
+          <div className="flex items-center space-x-2">
+            <Server className="w-4 h-4 text-emerald-400" />
+            <h3 className="text-sm font-semibold text-white">
+              Time-Series Collection Storage (<code className="text-emerald-400 font-mono text-xs">telemetry_readings</code>)
+            </h3>
+          </div>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            MongoDB Time-Series Schema + NDJSON Journal
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+          <div className="bg-industrial-950 p-3 rounded-lg border border-industrial-800">
+            <span className="text-[10px] text-slate-400 uppercase block">Persisted Documents</span>
+            <span className="text-lg font-bold text-white">{storageStats.totalWrites.toLocaleString()}</span>
+          </div>
+          <div className="bg-industrial-950 p-3 rounded-lg border border-industrial-800">
+            <span className="text-[10px] text-slate-400 uppercase block">Indexed Memory Cache</span>
+            <span className="text-lg font-bold text-cyan-300">{storageStats.bufferedDocuments} pts</span>
+          </div>
+          <div className="bg-industrial-950 p-3 rounded-lg border border-industrial-800">
+            <span className="text-[10px] text-slate-400 uppercase block">Logged Anomalies</span>
+            <span className="text-lg font-bold text-rose-400">{storageStats.anomalyWrites}</span>
+          </div>
+          <div className="bg-industrial-950 p-3 rounded-lg border border-industrial-800">
+            <span className="text-[10px] text-slate-400 uppercase block">Journal Size / TTL</span>
+            <span className="text-lg font-bold text-emerald-300">{storageStats.journalSizeKb} KB</span>
+            <span className="text-[10px] text-slate-500 ml-1">/ 30d TTL</span>
+          </div>
+        </div>
+
+        <div className="text-[11px] font-mono text-slate-400 bg-industrial-950/70 p-3 rounded-lg border border-industrial-800">
+          Schema: <span className="text-slate-200">{`timeseries: { timeField: "timestamp", metaField: "meta", granularity: "seconds" }`}</span> • Indexes: <span className="text-cyan-300">{`{ "meta.machineId": 1, "timestamp": -1 }`}</span>
+        </div>
       </div>
     </div>
   );

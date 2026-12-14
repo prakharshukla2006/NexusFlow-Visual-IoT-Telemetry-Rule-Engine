@@ -1,0 +1,41 @@
+{
+  "workflowId": "wf-turbine-overheat-template",
+  "name": "Turbine Bearing High Temp Protection",
+  "version": "1.0.0",
+  "description": "Sample linear DAG template: T-101 temperature -> 5-pt SMA -> >85.0C -> critical webhook alert",
+  "nodes": [
+    {
+      "id": "src-1",
+      "type": "dataSource",
+      "position": { "x": 40, "y": 140 },
+      "data": { "machineId": "T-101", "metric": "temperature" }
+    },
+    {
+      "id": "ma-1",
+      "type": "movingAverage",
+      "position": { "x": 300, "y": 140 },
+      "data": { "windowSize": 5 }
+    },
+    {
+      "id": "thresh-1",
+      "type": "thresholdCheck",
+      "position": { "x": 560, "y": 140 },
+      "data": { "operator": ">", "limit": 85.0 }
+    },
+    {
+      "id": "act-1",
+      "type": "actionAlert",
+      "position": { "x": 820, "y": 140 },
+      "data": {
+        "severity": "critical",
+        "actionType": "webhook",
+        "target": "https://api.factory.internal/alerts"
+      }
+    }
+  ],
+  "edges": [
+    { "id": "e1-2", "source": "src-1", "target": "ma-1" },
+    { "id": "e2-3", "source": "ma-1", "target": "thresh-1" },
+    { "id": "e3-4", "source": "thresh-1", "target": "act-1" }
+  ]
+}

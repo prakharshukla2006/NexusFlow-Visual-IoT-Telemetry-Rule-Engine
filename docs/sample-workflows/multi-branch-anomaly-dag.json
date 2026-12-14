@@ -1,0 +1,66 @@
+{
+  "workflowId": "wf-multi-branch-anomaly-template",
+  "name": "Multi-Branch Dual Anomaly Guard",
+  "version": "1.0.0",
+  "description": "Sample forked DAG template executing concurrent SMA(3) Webhook and SMA(10) Mock SMS branches",
+  "nodes": [
+    {
+      "id": "src-1",
+      "type": "dataSource",
+      "position": { "x": 40, "y": 180 },
+      "data": { "machineId": "T-101", "metric": "temperature" }
+    },
+    {
+      "id": "ma-fast",
+      "type": "movingAverage",
+      "position": { "x": 300, "y": 90 },
+      "data": { "windowSize": 3 }
+    },
+    {
+      "id": "ma-slow",
+      "type": "movingAverage",
+      "position": { "x": 300, "y": 270 },
+      "data": { "windowSize": 10 }
+    },
+    {
+      "id": "thresh-fast",
+      "type": "thresholdCheck",
+      "position": { "x": 560, "y": 90 },
+      "data": { "operator": ">", "limit": 86.0 }
+    },
+    {
+      "id": "thresh-slow",
+      "type": "thresholdCheck",
+      "position": { "x": 560, "y": 270 },
+      "data": { "operator": ">", "limit": 81.0 }
+    },
+    {
+      "id": "act-fast",
+      "type": "actionAlert",
+      "position": { "x": 820, "y": 90 },
+      "data": {
+        "severity": "critical",
+        "actionType": "webhook",
+        "target": "https://api.factory.internal/alerts"
+      }
+    },
+    {
+      "id": "act-slow",
+      "type": "actionAlert",
+      "position": { "x": 820, "y": 270 },
+      "data": {
+        "severity": "warning",
+        "actionType": "mock_sms",
+        "target": "+1 (555) 019-8422"
+      }
+    }
+  ],
+  "edges": [
+    { "id": "ef-1", "source": "src-1", "target": "ma-fast" },
+    { "id": "ef-2", "source": "src-1", "target": "ma-slow" },
+    { "id": "ef-3", "source": "ma-fast", "target": "thresh-fast" },
+    { "id": "ef-4", "source": "ma-slow", "target": "thresh-slow" },
+    { "id": "ef-5", "source": "thresh-fast", "target": "act-fast" },
+    { "id": "ef-6", "source": "thresh-slow", "target": "act-slow" }
+  ]
+}
