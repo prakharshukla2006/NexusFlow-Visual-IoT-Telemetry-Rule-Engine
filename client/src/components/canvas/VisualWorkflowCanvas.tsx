@@ -16,6 +16,7 @@ import {
   Trash2,
   Copy,
   Download,
+  Upload,
 } from 'lucide-react';
 import { MetricType } from '../../types/telemetry';
 import { API_BASE_URL } from '../../config/apiConfig';
@@ -630,6 +631,50 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
     }
   };
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isJsonModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsJsonModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isJsonModalOpen]);
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(String(ev.target?.result || ''));
+        if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+          setNodes(parsed.nodes);
+          setEdges(parsed.edges);
+          if (parsed.name) setWorkflowName(parsed.name);
+          if (parsed.workflowId) setWorkflowId(parsed.workflowId);
+          setSelectedNodeId(parsed.nodes[0]?.id || null);
+          setValidationResult({ status: 'idle' });
+          setDeployStatus(`✓ Imported workflow JSON "${parsed.name || file.name}" (${parsed.nodes.length} nodes)`);
+          onAuditEvent?.({
+            level: 'DAG',
+            source: 'CanvasImport',
+            message: `Loaded workflow template "${parsed.name || file.name}" onto canvas`,
+            metadata: `${parsed.nodes.length} nodes, ${parsed.edges.length} edges`,
+          });
+        } else {
+          setDeployStatus('Import failed: JSON must contain "nodes" and "edges" arrays.');
+        }
+      } catch {
+        setDeployStatus('Import failed: Invalid JSON workflow file.');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const handleCopyJson = () => {
     navigator.clipboard.writeText(JSON.stringify(serializedJsonGraph, null, 2));
     setCopiedJson(true);
@@ -773,6 +818,23 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
           >
             <Play className="w-3.5 h-3.5" />
             <span>{isSimulatingTick ? 'Evaluating...' : 'Test Live Tick'}</span>
+          </button>
+
+          {/* Import JSON Template Button */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportJson}
+            className="hidden"
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-industrial-800 hover:bg-industrial-750 text-slate-200 border border-industrial-700 transition"
+            title="Import a serialized workflow template JSON file"
+          >
+            <Upload className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Import JSON</span>
           </button>
 
           {/* View JSON Modal Button */}

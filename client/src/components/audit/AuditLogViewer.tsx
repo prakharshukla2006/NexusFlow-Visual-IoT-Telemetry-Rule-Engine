@@ -95,6 +95,26 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
     return true;
   });
 
+  const handleExportLogsCsv = () => {
+    const headers = ['ID', 'Timestamp', 'Level', 'Subsystem', 'Message', 'Metadata'];
+    const rows = filteredLogs.map((l) => [
+      `"${l.id}"`,
+      `"${l.timestamp}"`,
+      `"${l.level}"`,
+      `"${l.source}"`,
+      `"${(l.message || '').replace(/"/g, '""')}"`,
+      `"${(l.metadata || '').replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nexusflow-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -144,6 +164,15 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
               </button>
             ))}
           </div>
+
+          <button
+            onClick={handleExportLogsCsv}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-industrial-800 hover:bg-industrial-750 text-slate-200 border border-industrial-700 transition"
+            title="Export filtered operational audit logs to CSV"
+          >
+            <Download className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 
