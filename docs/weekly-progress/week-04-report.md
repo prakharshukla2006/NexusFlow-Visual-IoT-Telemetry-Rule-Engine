@@ -54,6 +54,7 @@
 | **Reactive Stream Engine Suite** (`npm --prefix server run test:stream`) | Observable, Subject, bufferCount, map, filter, tap, pipeline alerts | ✅ **10/10 Passed** |
 | **Week 3 Live Rules Suite** (`npm --prefix server run test:week3`) | Multi-branch DAG execution, counters, WS bridge, hot redeploy | ✅ **8/8 Passed** |
 | **Outbound Dispatch Suite** (`npm --prefix server run test:dispatch`) | HTTP Webhook POST, Mock Twilio SMS, counters, 100-item FIFO cap | ✅ **4/4 Passed** |
+| **Live HTTP + WebSocket E2E Suite** (`npm --prefix server run test:e2e`) | Live `:4199` boot, WS handshake, ping/pong RTT, ingest→WS→DB→rule:alert→SMS | ✅ **7/7 Passed** |
 | **Mid-Project Master Audit** (`npm --prefix server run audit:midproject`) | Ingestion speed (>5k writes/s), RFC 6455 WS, Kahn DAG, RxJS | ✅ **10/10 Passed (100%)** |
 | **Capstone E2E Audit** (`npm --prefix server run audit:capstone`) | Templates ➔ DAG ➔ Time-Series ➔ Multi-Branch RxJS ➔ Webhook + SMS | ✅ **5/5 Passed (100%)** |
 | **TypeScript & Vite Builds** (`lint` & `build` client + server) | Strict TypeScript & chunked production builds | ✅ **0 Errors** |

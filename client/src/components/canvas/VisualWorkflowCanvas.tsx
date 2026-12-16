@@ -743,6 +743,53 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
     setValidationResult({ status: 'idle' });
   };
 
+  // Topological Kahn level assignment for clean left-to-right DAG arrangement
+  const handleAutoLayoutDag = () => {
+    const inDeg: Record<string, number> = {};
+    const adj: Record<string, string[]> = {};
+    const level: Record<string, number> = {};
+
+    nodes.forEach((n) => {
+      inDeg[n.id] = 0;
+      adj[n.id] = [];
+      level[n.id] = 0;
+    });
+
+    edges.forEach((e) => {
+      if (inDeg[e.target] !== undefined && adj[e.source]) {
+        adj[e.source].push(e.target);
+        inDeg[e.target]++;
+      }
+    });
+
+    const queue = nodes.filter((n) => inDeg[n.id] === 0).map((n) => n.id);
+    while (queue.length > 0) {
+      const curr = queue.shift()!;
+      for (const nxt of adj[curr] || []) {
+        level[nxt] = Math.max(level[nxt], level[curr] + 1);
+        inDeg[nxt]--;
+        if (inDeg[nxt] === 0) queue.push(nxt);
+      }
+    }
+
+    const rowCounts: Record<number, number> = {};
+    setNodes((prev) =>
+      prev.map((n) => {
+        const col = level[n.id] ?? 0;
+        const row = rowCounts[col] || 0;
+        rowCounts[col] = row + 1;
+        return {
+          ...n,
+          position: {
+            x: 40 + col * 255,
+            y: 75 + row * 150,
+          },
+        };
+      })
+    );
+    setDeployStatus('✓ Auto-arranged workflow nodes by Kahn topological depth');
+  };
+
   return (
     <div className="space-y-4 select-none">
       {/* Header & Controls Bar */}
@@ -753,9 +800,9 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h2 className="text-base font-semibold text-white">Visual Rule Canvas & Stream Compiler</h2>
+              <h2 className="text-base font-semibold text-white">Visual Rule Canvas &amp; Stream Compiler</h2>
               <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                Week 2 Deliverable
+                DAG Rule Studio
               </span>
             </div>
             <p className="text-xs text-slate-400">
@@ -882,6 +929,15 @@ export const VisualWorkflowCanvas: React.FC<VisualWorkflowCanvasProps> = ({
           >
             <AlertTriangle className="w-3 h-3 text-rose-400" />
             <span>+ Action Alert</span>
+          </button>
+
+          <button
+            onClick={handleAutoLayoutDag}
+            className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-industrial-800 hover:bg-industrial-750 text-cyan-200 border border-cyan-500/30 transition text-[11px] shadow-sm ml-1"
+            title="Auto-arrange nodes cleanly left-to-right using topological depth"
+          >
+            <RefreshCw className="w-3 h-3 text-cyan-400" />
+            <span>Auto-Layout DAG</span>
           </button>
         </div>
 

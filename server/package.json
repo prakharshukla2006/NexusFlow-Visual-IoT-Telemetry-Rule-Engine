@@ -13,6 +13,7 @@
     "test:stream": "node scripts/test-stream-engine.js",
     "test:week3": "node scripts/test-week3-live-rules.js",
     "test:dispatch": "node scripts/test-alert-dispatch.js",
+    "test:e2e": "node scripts/test-http-ws-e2e.js",
     "audit:midproject": "node scripts/mid-project-audit.js",
     "audit:capstone": "node scripts/capstone-audit.js"
   },

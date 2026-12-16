@@ -21,6 +21,7 @@ npm --prefix server run test:workflow
 npm --prefix server run test:stream
 npm --prefix server run test:week3
 npm --prefix server run test:dispatch
+npm --prefix server run test:e2e
 npm --prefix server run audit:midproject
 npm --prefix server run audit:capstone
 ```
