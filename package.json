@@ -1,0 +1,17 @@
+{
+  "name": "nexusflow-iiot-platform",
+  "version": "1.4.0",
+  "private": true,
+  "description": "NexusFlow: Visual IoT Telemetry & Rule Engine (Full-Stack Monorepo Scripts)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "lint:all": "npm --prefix server run lint && npm --prefix client run lint",
+    "build:all": "npm --prefix server run build && npm --prefix client run build",
+    "test:client": "npm --prefix client run test:telemetry",
+    "test:server": "npm --prefix server run test:workflow && npm --prefix server run test:stream && npm --prefix server run test:week3 && npm --prefix server run test:dispatch && npm --prefix server run test:e2e",
+    "audit:all": "npm --prefix server run audit:midproject && npm --prefix server run audit:capstone",
+    "test:all": "npm run lint:all && npm run build:all && npm run test:client && npm run test:server && npm run audit:all",
+    "start:server": "npm --prefix server start",
+    "start:client": "npm --prefix client run dev"
+  }
+}

@@ -325,6 +325,18 @@ export const App: React.FC = () => {
     );
   };
 
+  const handleAcknowledgeAll = () => {
+    const pendingCount = alerts.filter((a) => !a.acknowledged).length;
+    if (pendingCount === 0) return;
+    setAlerts((prev) => prev.map((a) => ({ ...a, acknowledged: true })));
+    appendAuditLog({
+      level: 'INFO',
+      source: 'OperatorAction',
+      message: `Acknowledged all ${pendingCount} pending alert(s) in Alert Action Center`,
+    });
+    setToastMessage(`Acknowledged ${pendingCount} pending alert(s)`);
+  };
+
   const handleSaveThresholds = (newThresholds: SensorThresholds) => {
     setThresholdOverrides((prev) => ({
       ...prev,
@@ -417,6 +429,7 @@ export const App: React.FC = () => {
         <AlertRulesManager
           alerts={alerts}
           onAcknowledgeAlert={handleAcknowledgeAlert}
+          onAcknowledgeAll={handleAcknowledgeAll}
           thresholdOverrides={thresholdOverrides}
           onOpenThresholdModal={() => setIsThresholdModalOpen(true)}
           audioEnabled={audioEnabled}

@@ -34,6 +34,7 @@ interface DispatchReceipt {
 interface AlertRulesManagerProps {
   alerts: RuleAlertEvent[];
   onAcknowledgeAlert: (id: string) => void;
+  onAcknowledgeAll?: () => void;
   thresholdOverrides: Record<string, SensorThresholds>;
   onOpenThresholdModal: () => void;
   audioEnabled?: boolean;
@@ -43,6 +44,7 @@ interface AlertRulesManagerProps {
 export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
   alerts,
   onAcknowledgeAlert,
+  onAcknowledgeAll,
   thresholdOverrides,
   onOpenThresholdModal,
   audioEnabled = true,
@@ -256,7 +258,18 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
             <h3 className="text-sm font-semibold text-white">Live Dispatched Alerts Stream</h3>
           </div>
 
-          <div className="flex items-center bg-industrial-950 border border-industrial-800 rounded-lg p-1 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            {onAcknowledgeAll && (criticalCount + warningCount > 0 || alerts.some((a) => !a.acknowledged)) && (
+              <button
+                onClick={onAcknowledgeAll}
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition"
+                title="Mark all active alerts as acknowledged"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Acknowledge All</span>
+              </button>
+            )}
+            <div className="flex items-center bg-industrial-950 border border-industrial-800 rounded-lg p-1 text-xs">
             <button
               onClick={() => setFilterSeverity('all')}
               className={`px-2.5 py-1 rounded transition ${
@@ -281,6 +294,7 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
             >
               Warning ({warningCount})
             </button>
+            </div>
           </div>
         </div>
 
