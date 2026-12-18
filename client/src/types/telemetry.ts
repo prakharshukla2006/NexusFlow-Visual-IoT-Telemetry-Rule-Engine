@@ -89,7 +89,7 @@ export interface RuleAlertEvent {
   actualValue: number;
   timestamp: string;
   acknowledged: boolean;
-  actionType: 'webhook' | 'mock_sms' | 'browser_push';
+  actionType: 'webhook' | 'mock_sms' | 'browser_push' | 'mqtt' | 'sms' | 'audio_beacon';
   actionStatus: AlertActionStatus;
   actionDestination: string; // e.g. "https://api.factory.internal/webhook" or "+1-555-0199"
 }

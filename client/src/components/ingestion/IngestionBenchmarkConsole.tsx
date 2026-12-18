@@ -50,25 +50,43 @@ export const IngestionBenchmarkConsole: React.FC = () => {
     trackedMachines: 4,
     journalSizeKb: 0,
   });
+  const [recentTsDocs, setRecentTsDocs] = useState<
+    Array<{
+      timestamp: string;
+      meta: { machineId: string };
+      measurements: { temperature: number; vibration: number; pressure: number; rpm: number };
+      computed: { isAnomaly: boolean };
+    }>
+  >([]);
 
   const refreshStorageStats = useCallback(async () => {
     try {
-      const resp = await fetch(`${API_BASE_URL}/api/telemetry/storage/stats`);
-      if (!resp.ok) return;
-      const json = await resp.json();
-      if (json.data) {
-        setStorageStats({
-          totalWrites: json.data.totalWrites ?? 0,
-          anomalyWrites: json.data.anomalyWrites ?? 0,
-          bufferedDocuments: json.data.bufferedDocuments ?? 0,
-          trackedMachines: json.data.trackedMachines ?? 4,
-          journalSizeKb: json.data.journalSizeKb ?? 0,
-        });
+      const [statsResp, docsResp] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/telemetry/storage/stats`),
+        fetch(`${API_BASE_URL}/api/telemetry/timeseries/${injectMachineId}?limit=4`),
+      ]);
+      if (statsResp.ok) {
+        const json = await statsResp.json();
+        if (json.data) {
+          setStorageStats({
+            totalWrites: json.data.totalWrites ?? 0,
+            anomalyWrites: json.data.anomalyWrites ?? 0,
+            bufferedDocuments: json.data.bufferedDocuments ?? 0,
+            trackedMachines: json.data.trackedMachines ?? 4,
+            journalSizeKb: json.data.journalSizeKb ?? 0,
+          });
+        }
+      }
+      if (docsResp.ok) {
+        const docsJson = await docsResp.json();
+        if (Array.isArray(docsJson.data)) {
+          setRecentTsDocs([...docsJson.data].reverse());
+        }
       }
     } catch {
       // Standalone mode ignores offline errors cleanly
     }
-  }, []);
+  }, [injectMachineId]);
 
   useEffect(() => {
     refreshStorageStats();
@@ -324,9 +342,56 @@ export const IngestionBenchmarkConsole: React.FC = () => {
           </div>
         </div>
 
-        <div className="text-[11px] font-mono text-slate-400 bg-industrial-950/70 p-3 rounded-lg border border-industrial-800">
-          Schema: <span className="text-slate-200">{`timeseries: { timeField: "timestamp", metaField: "meta", granularity: "seconds" }`}</span> • Indexes: <span className="text-cyan-300">{`{ "meta.machineId": 1, "timestamp": -1 }`}</span>
+        <div className="text-[11px] font-mono text-slate-400 bg-industrial-950/70 p-3 rounded-lg border border-industrial-800 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Schema: <span className="text-slate-200">{`timeseries: { timeField: "timestamp", metaField: "meta", granularity: "seconds" }`}</span> • Indexes: <span className="text-cyan-300">{`{ "meta.machineId": 1, "timestamp": -1 }`}</span>
+          </span>
+          <button
+            onClick={refreshStorageStats}
+            className="px-2.5 py-1 rounded bg-industrial-800 hover:bg-industrial-750 text-cyan-300 border border-industrial-700 text-[10px] transition"
+          >
+            Refresh Docs ({injectMachineId})
+          </button>
         </div>
+
+        {recentTsDocs.length > 0 && (
+          <div className="overflow-x-auto border border-industrial-800 rounded-lg">
+            <table className="w-full text-left text-[11px] font-mono">
+              <thead className="bg-industrial-950 text-slate-400 uppercase text-[10px] border-b border-industrial-800">
+                <tr>
+                  <th className="py-2 px-3">Timestamp (ISO)</th>
+                  <th className="py-2 px-3">Unit</th>
+                  <th className="py-2 px-3">Temp</th>
+                  <th className="py-2 px-3">Vib</th>
+                  <th className="py-2 px-3">Press</th>
+                  <th className="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-industrial-800/60 bg-industrial-950/40 text-slate-300">
+                {recentTsDocs.map((doc, idx) => (
+                  <tr key={`${doc.timestamp}-${idx}`}>
+                    <td className="py-1.5 px-3 text-slate-400">{doc.timestamp}</td>
+                    <td className="py-1.5 px-3 text-cyan-300">{doc.meta?.machineId}</td>
+                    <td className="py-1.5 px-3 text-white">{doc.measurements?.temperature?.toFixed(1)}°C</td>
+                    <td className="py-1.5 px-3">{doc.measurements?.vibration?.toFixed(2)} mm/s</td>
+                    <td className="py-1.5 px-3">{doc.measurements?.pressure?.toFixed(1)} bar</td>
+                    <td className="py-1.5 px-3">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[9px] uppercase font-bold ${
+                          doc.computed?.isAnomaly
+                            ? 'bg-rose-500/20 text-rose-300'
+                            : 'bg-emerald-500/20 text-emerald-300'
+                        }`}
+                      >
+                        {doc.computed?.isAnomaly ? 'Anomaly' : 'Nominal'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

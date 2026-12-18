@@ -576,6 +576,7 @@ export const App: React.FC = () => {
               <RecentAlertsFeed
                 alerts={alerts}
                 onAcknowledgeAlert={handleAcknowledgeAlert}
+                onAcknowledgeAll={handleAcknowledgeAll}
               />
             </div>
           </div>

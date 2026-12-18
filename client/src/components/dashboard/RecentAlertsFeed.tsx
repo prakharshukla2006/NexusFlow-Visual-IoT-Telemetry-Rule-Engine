@@ -14,28 +14,42 @@ import {
 interface RecentAlertsFeedProps {
   alerts: RuleAlertEvent[];
   onAcknowledgeAlert: (id: string) => void;
+  onAcknowledgeAll?: () => void;
 }
 
 export const RecentAlertsFeed: React.FC<RecentAlertsFeedProps> = ({
   alerts,
   onAcknowledgeAlert,
+  onAcknowledgeAll,
 }) => {
+  const hasPending = alerts.some((a) => !a.acknowledged);
+
   return (
     <div className="bg-industrial-900 border border-industrial-800 rounded-xl p-5 shadow-xl space-y-4">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-industrial-800/80 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-industrial-800/80 pb-3">
         <div className="flex items-center space-x-2.5">
           <BellRing className="w-5 h-5 text-amber-400" />
           <h3 className="text-base font-bold text-white tracking-wide">
-            Real-Time Rule Alerts & Action Integrations
+            Real-Time Rule Alerts &amp; Action Integrations
           </h3>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-            Member 4 Scope
+            Live Alerts
           </span>
         </div>
-        <span className="text-xs font-mono text-slate-400">
-          Auto-Dispatch: Enabled
-        </span>
+        <div className="flex items-center space-x-2">
+          {onAcknowledgeAll && hasPending && (
+            <button
+              onClick={onAcknowledgeAll}
+              className="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition"
+            >
+              Acknowledge All
+            </button>
+          )}
+          <span className="text-xs font-mono text-slate-400">
+            Auto-Dispatch: Enabled
+          </span>
+        </div>
       </div>
 
       {/* Alert Cards Feed */}
@@ -84,8 +98,9 @@ export const RecentAlertsFeed: React.FC<RecentAlertsFeedProps> = ({
                     <span>Triggered: {alert.timestamp}</span>
                     <span>•</span>
                     <span className="text-cyan-400 flex items-center space-x-1">
-                      {alert.actionType === 'mock_sms' && <MessageSquare className="w-3 h-3 inline mr-1" />}
+                      {(alert.actionType === 'mock_sms' || alert.actionType === 'sms') && <MessageSquare className="w-3 h-3 inline mr-1" />}
                       {alert.actionType === 'webhook' && <Send className="w-3 h-3 inline mr-1" />}
+                      {(alert.actionType === 'mqtt' || alert.actionType === 'browser_push' || alert.actionType === 'audio_beacon') && <Radio className="w-3 h-3 inline mr-1" />}
                       <span>Action: {alert.actionDestination}</span>
                     </span>
                   </div>
@@ -102,7 +117,7 @@ export const RecentAlertsFeed: React.FC<RecentAlertsFeedProps> = ({
                         : 'bg-industrial-800 text-slate-400 border-industrial-700'
                     }`}
                   >
-                    {alert.actionStatus.toUpperCase().replace('_', ' ')}
+                    {alert.actionStatus.toUpperCase().replace(/_/g, ' ')}
                   </span>
 
                   <button
