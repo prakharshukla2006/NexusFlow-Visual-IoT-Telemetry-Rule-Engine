@@ -13,6 +13,8 @@ import {
   ExternalLink,
   Send,
   MessageSquare,
+  Download,
+  Trash2,
 } from 'lucide-react';
 import { RuleAlertEvent, SensorThresholds, MetricType } from '../../types/telemetry';
 import { audioAlert } from '../../utils/audioAlert';
@@ -55,6 +57,8 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
   const [dispatches, setDispatches] = useState<DispatchReceipt[]>([]);
   const [dispatchStats, setDispatchStats] = useState({ total: 0, webhooks: 0, sms: 0 });
   const [dispatchFeedback, setDispatchFeedback] = useState<string | null>(null);
+  const [customWebhookUrl, setCustomWebhookUrl] = useState<string>('https://api.factory.internal/alerts');
+  const [customSmsTarget, setCustomSmsTarget] = useState<string>('+1 (555) 019-8422 (Factory Ops)');
 
   const loadDispatches = useCallback(async () => {
     try {
@@ -75,6 +79,11 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
   }, [loadDispatches]);
 
   const handleTestDispatch = async (channel: 'webhook' | 'mock_sms') => {
+    const targetDestination =
+      channel === 'webhook'
+        ? customWebhookUrl.trim() || 'https://api.factory.internal/alerts'
+        : customSmsTarget.trim() || '+1 (555) 019-8422 (Factory Ops)';
+
     setDispatchFeedback(`Dispatching ${channel === 'webhook' ? 'HTTP Webhook POST' : 'Mock SMS'} test...`);
     try {
       const resp = await fetch(`${API_BASE_URL}/api/alerts/test-dispatch`, {
@@ -86,6 +95,7 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
           metric: 'temperature',
           threshold: 85.0,
           actualValue: 88.4,
+          destination: targetDestination,
         }),
       });
       if (resp.ok) {
@@ -102,18 +112,15 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
       dispatchId: `${channel === 'webhook' ? 'WHK' : 'SMS'}-${Date.now().toString().slice(-5)}`,
       alertId: 'ALT-LOCAL',
       channel,
-      destination:
-        channel === 'webhook'
-          ? 'https://api.factory.internal/alerts'
-          : '+1 (555) 019-8422 (Factory Ops)',
+      destination: targetDestination,
       deliveryMode: 'simulated_gateway',
       status: 'delivered',
       httpStatus: channel === 'webhook' ? 200 : undefined,
       latencyMs: 2,
       summary:
         channel === 'webhook'
-          ? 'Simulated HTTP 200 POST (T-101 temperature=88.4)'
-          : 'Simulated Twilio SMS sent to +1 (555) 019-8422',
+          ? `Simulated HTTP 200 POST to ${targetDestination} (T-101 temperature=88.4)`
+          : `Simulated Twilio SMS sent to ${targetDestination}`,
       dispatchedAt: new Date().toISOString(),
     };
     setDispatches((prev) => [fallbackReceipt, ...prev.slice(0, 7)]);
@@ -123,6 +130,41 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
       sms: prev.sms + (channel === 'mock_sms' ? 1 : 0),
     }));
     setDispatchFeedback(`✓ Simulated ${channel} test logged locally (${fallbackReceipt.dispatchId})`);
+  };
+
+  const handleClearDispatches = async () => {
+    try {
+      await fetch(`${API_BASE_URL}/api/alerts/dispatches`, { method: 'DELETE' });
+    } catch {
+      // Standalone cleanup
+    }
+    setDispatches([]);
+    setDispatchStats({ total: 0, webhooks: 0, sms: 0 });
+    setDispatchFeedback('Cleared outbound dispatch receipt log');
+  };
+
+  const handleExportDispatchesCsv = () => {
+    if (dispatches.length === 0) return;
+    const headers = ['DispatchID', 'AlertID', 'Channel', 'Destination', 'Status', 'HTTPStatus', 'LatencyMs', 'Summary', 'DispatchedAt'];
+    const rows = dispatches.map((d) => [
+      `"${d.dispatchId}"`,
+      `"${d.alertId}"`,
+      `"${d.channel}"`,
+      `"${d.destination.replace(/"/g, '""')}"`,
+      `"${d.status}"`,
+      d.httpStatus ?? '',
+      d.latencyMs,
+      `"${d.summary.replace(/"/g, '""')}"`,
+      `"${d.dispatchedAt}"`,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nexusflow-dispatch-receipts-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const filteredAlerts = alerts.filter((a) => {
@@ -381,7 +423,7 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => handleTestDispatch('webhook')}
               className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 transition"
@@ -396,6 +438,54 @@ export const AlertRulesManager: React.FC<AlertRulesManagerProps> = ({
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Test Mock SMS</span>
             </button>
+            {dispatches.length > 0 && (
+              <>
+                <button
+                  onClick={handleExportDispatchesCsv}
+                  className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-industrial-800 hover:bg-industrial-750 text-slate-200 border border-industrial-700 transition"
+                  title="Export dispatch receipts to CSV"
+                >
+                  <Download className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Export CSV</span>
+                </button>
+                <button
+                  onClick={handleClearDispatches}
+                  className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-500/30 transition"
+                  title="Clear outbound dispatch receipts"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Clear</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Custom Endpoint & Recipient Configuration */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label className="block text-[11px] font-mono text-slate-400 mb-1">
+              Target Webhook Endpoint URL
+            </label>
+            <input
+              type="url"
+              value={customWebhookUrl}
+              onChange={(e) => setCustomWebhookUrl(e.target.value)}
+              placeholder="https://api.factory.internal/alerts"
+              className="w-full bg-industrial-950 border border-industrial-800 rounded-lg px-3 py-1.5 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono text-slate-400 mb-1">
+              Mock SMS Operator Number / Recipient
+            </label>
+            <input
+              type="text"
+              value={customSmsTarget}
+              onChange={(e) => setCustomSmsTarget(e.target.value)}
+              placeholder="+1 (555) 019-8422 (Factory Ops)"
+              className="w-full bg-industrial-950 border border-industrial-800 rounded-lg px-3 py-1.5 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500"
+            />
           </div>
         </div>
 

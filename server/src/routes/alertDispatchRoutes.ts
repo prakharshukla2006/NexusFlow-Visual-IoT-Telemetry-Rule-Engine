@@ -62,4 +62,14 @@ router.post('/alerts/test-dispatch', async (req: Request, res: Response) => {
   });
 });
 
+// DELETE /api/alerts/dispatches - Clear recorded outbound dispatch receipts
+router.delete('/alerts/dispatches', (_req: Request, res: Response) => {
+  dispatcher.clear();
+  res.json({
+    status: 'success',
+    message: 'Cleared outbound dispatch receipt history',
+    stats: dispatcher.getStats(),
+  });
+});
+
 export default router;

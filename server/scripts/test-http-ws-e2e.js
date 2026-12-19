@@ -172,6 +172,13 @@ async function runE2E() {
         logJson.stats?.total >= 1,
       `Test 7: Mock SMS & Webhook receipts tracked cleanly in /api/alerts/dispatches (total=${logJson.stats?.total})`
     );
+
+    const clearResp = await fetch(`${HTTP_BASE}/api/alerts/dispatches`, { method: 'DELETE' });
+    const clearJson = await clearResp.json();
+    assert(
+      clearResp.ok && clearJson.stats?.total === 0,
+      'Test 8: DELETE /api/alerts/dispatches clears outbound receipt history cleanly'
+    );
   } finally {
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.close();
